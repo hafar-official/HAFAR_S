@@ -1,113 +1,106 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy & Policy - HAFAR'S</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy | HAFAR'S</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .page-wrap { max-width: 900px; margin: 36px auto; padding: 0 20px; }
+    .privacy-card {
+      background: #161622;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 22px;
+      line-height: 1.75;
+    }
+    .privacy-card h1 {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      background: linear-gradient(45deg, #00f2fe, #4facfe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .updated-at { font-size: 0.88rem; color: #94a3b8; margin-bottom: 18px; }
+    .privacy-card h2 { font-size: 1.2rem; color: #4facfe; margin: 20px 0 8px; }
+    .privacy-card p, .privacy-card li { color: #cbd5e1; }
+    .privacy-card ul { padding-left: 22px; margin-bottom: 12px; }
+    .privacy-card li { margin: 6px 0; }
+  </style>
 </head>
 <body>
-    <header>
-        <button class="menu-btn" onclick="toggleSidebar()">&#9776;</button>
-        <h1 class="brand-title">HAFAR'S</h1>
-    </header>
+  <nav class="navbar">
+    <div class="logo">HAFAR'S</div>
+    <button class="menu-btn" onclick="toggleSidebar()">&#9776;</button>
+  </nav>
 
-    <div id="sidebar" class="sidebar">
-        <div class="sidebar-header">
-            <h2 class="brand-title">HAFAR'S</h2>
-            <button class="close-sidebar-btn" onclick="toggleSidebar()">&times;</button>
-        </div>
-        <nav class="sidebar-nav">
-            <a href="index.html">Home</a>
-            <a href="about.html">About Us</a>
-            <a href="gallery.html">Gallery</a>
-            <a href="video.html">Video</a>
-            <a href="TKA_Matematika_Wajib.html">Latihan Soal</a>
-            <a href="privacy.html" class="active-page">Privacy & Policy</a>
-            
-            <div class="sidebar-user-box">
-                <div id="sidebar-logged-out">
-                    <p style="font-size: 0.8rem; color: #cbd5e1; margin-bottom: 10px;">Akses Kontributor HAFAR'S</p>
-                    <button onclick="showLoginModal()" style="width: 100%; padding: 10px; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: background 0.25s ease, transform 0.2s ease;">🔑 Login / Daftar Anggota</button>
-                </div>
-                <div id="sidebar-logged-in" style="display: none;">
-                    <p style="font-size: 0.75rem; color: #34d399; font-weight: bold;">✓ Akses Anggota Aktif</p>
-                    <p id="user-email-display" style="font-size: 0.85rem; color: #ffffff; font-weight: bold; word-break: break-all; margin-bottom: 12px;"></p>
-                    <button onclick="logout()" style="width: 100%; padding: 8px; background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); border-radius: 8px; cursor: pointer; font-weight: bold;">Logout</button>
-                </div>
-            </div>
-        </nav>
+  <div class="sidebar" id="sidebar">
+    <button class="close-btn" onclick="toggleSidebar()">&times;</button>
+    <ul class="sidebar-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="video.html">Videos</a></li>
+      <li><a href="TKA_Matematika_Wajib.html">Simulasi TKA</a></li>
+      <li><a href="privacy.html" class="active">Privacy Policy</a></li>
+    </ul>
+    <div class="auth-section">
+      <div id="userInfo" style="display:none;margin-bottom:10px;font-size:0.85rem;color:#94a3b8;"></div>
+      <button id="loginBtn" class="btn-login" onclick="showLoginModal()">Login</button>
+      <button id="logoutBtn" class="btn-logout" onclick="logout()" style="display:none;">Logout</button>
     </div>
-    <div id="overlay" class="overlay" onclick="toggleSidebar()"></div>
+  </div>
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
 
-    <div class="container">
-        <h2>KEBIJAKAN PRIVASI (PRIVACY & POLICY)</h2>
-        <p style="color: #94a3b8; margin-bottom: 25px;">Ketentuan Perlindungan Data, Hak Akses, dan Penggunaan Layanan Platform HAFAR'S</p>
+  <main class="page-wrap">
+    <section class="privacy-card">
+      <h1>Kebijakan Privasi (Privacy Policy)</h1>
+      <p class="updated-at">Terakhir diperbarui: Desember 2026</p>
 
-        <div style="background: rgba(30, 41, 59, 0.7); padding: 30px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); line-height: 1.8; color: #e2e8f0; text-align: justify;">
-            <p style="text-indent: 35px; margin-bottom: 20px;">
-                Halaman Kebijakan Privasi (<em>Privacy Policy</em>) ini menjelaskan bagaimana platform HAFAR'S mengelola, menjaga, dan melindungi informasi pengunjung serta kontributor situs web. Kami berkomitmen penuh untuk menjaga transparansi data dan memastikan bahwa setiap interaksi pengguna di platform ini berlangsung secara aman, relevan, serta menghormati hak privasi individu.
-            </p>
-            <p style="text-indent: 35px; margin-bottom: 20px;">
-                Bagi pengunjung umum yang menelusuri halaman utama, galeri, video, maupun tentang kami, situs web ini tidak mengumpulkan data pribadi secara paksa. Informasi standar yang terekam oleh server umumnya terbatas pada log teknis anonim (seperti jenis peramban, tipe perangkat, dan statistik kunjungan) yang semata-mata digunakan untuk analisis kinerja teknis serta optimalisasi antarmuka web.
-            </p>
-            <p style="text-indent: 35px; margin-bottom: 20px;">
-                Sistem autentikasi (<em>login</em>) pada situs web ini diperuntukkan secara terbatas bagi anggota atau kontributor resmi HAFAR'S. Informasi akun yang dikumpulkan—seperti alamat email dan identifikasi kredensial—diperoleh secara langsung saat pembuatan akun dan dikelola menggunakan layanan tepercaya Firebase Authentication. Data ini hanya digunakan untuk verifikasi hak akses pengunggahan serta pengelolaan konten media.
-            </p>
-            <p style="text-indent: 35px; margin-bottom: 20px;">
-                Seluruh berkas media (foto dan video) yang diunggah oleh kontributor disimpan dalam basis data Firestore / Storage yang terlindungi. Data dan media tersebut dimanfaatkan sepenuhnya untuk kebutuhan publikasi kegiatan, dokumentasi rekam jejak Praktik Kerja Lapangan (PKL), serta portofolio proyek HAFAR'S. Kami tidak memperjualbelikan atau mendistribusikan data pribadi anggota kepada pihak ketiga untuk kepentingan komersial.
-            </p>
-            <p style="text-indent: 35px; margin-bottom: 20px;">
-                Seluruh materi visual, karya dokumentasi, teks, dan aset digital yang dipublikasikan di platform ini merupakan hasil karya dan hak milik tim HAFAR'S atau instansi terkait (BBPP Ketindan) yang digunakan sesuai peruntukannya. Pengunjung dilarang menggandakan, mendistribusikan ulang, atau memanfaatkan aset media untuk kepentingan komersial tanpa izin tertulis dari pihak HAFAR'S.
-            </p>
-            <p style="text-indent: 35px; margin-bottom: 20px;">
-                Situs web HAFAR'S terintegrasi dengan layanan infrastruktur pihak ketiga yang andal, seperti Firebase (Google Cloud) untuk manajemen basis data dan autentikasi. Meskipun kami menerapkan standar keamanan untuk melindungi data dari akses tanpa izin, pengguna disarankan untuk tetap menjaga kerahasiaan kata sandi akun masing-masing dan melakukan <em>logout</em> setelah selesai mengelola konten.
-            </p>
-            <p style="text-indent: 35px; margin-bottom: 0;">
-                HAFAR'S berhak untuk memperbarui atau mengubah isi Kebijakan Privasi ini sewaktu-waktu sesuai dengan perkembangan fitur web atau regulasi teknis yang berlaku. Setiap perubahan akan langsung diperbarui pada halaman ini. Jika Anda memiliki pertanyaan lebih lanjut mengenai kebijakan atau pengelolaan data pada platform ini, Anda dapat menghubungi tim pengembang HAFAR'S melalui kontak yang tersedia.
-            </p>
-        </div>
+      <p>HAFAR'S menghargai privasi pengguna. Kebijakan Privasi ini menjelaskan data apa saja yang diproses saat Anda menggunakan situs HAFAR'S dan bagaimana data tersebut dikelola.</p>
+
+      <h2>1. Data yang Dikumpulkan</h2>
+      <ul>
+        <li><strong>Informasi Akun:</strong> Alamat email dan kredensial autentikasi yang dikelola melalui Firebase Authentication saat Anda masuk atau mendaftar.</li>
+        <li><strong>Konten Pengguna:</strong> Judul, gambar yang dikompresi, atau tautan video yang Anda unggah ke bagian Gallery maupun Videos, beserta identitas pengunggah.</li>
+        <li><strong>Aktivitas Latihan:</strong> Jawaban dan skor simulasi TKA yang diproses secara lokal di peramban Anda.</li>
+      </ul>
+
+      <h2>2. Penggunaan Data</h2>
+      <p>Data digunakan semata-mata untuk menjalankan fungsi autentikasi, menampilkan konten yang diunggah pengguna, serta menjaga keamanan akses dan penghapusan konten milik pengguna sendiri.</p>
+
+      <h2>3. Penyimpanan & Keamanan</h2>
+      <p>Layanan autentikasi dan basis data menggunakan infrastruktur Firebase. Meski langkah keamanan standar diterapkan, tidak ada sistem transmisi atau penyimpanan digital yang 100% bebas risiko. Hindari mengunggah informasi pribadi sensitif atau rahasia ke galeri publik.</p>
+
+      <h2>4. Hak Pengguna</h2>
+      <p>Anda dapat keluar dari akun kapan saja melalui menu Logout dan menghapus foto atau video yang Anda unggah secara langsung pada halaman terkait.</p>
+    </section>
+  </main>
+
+  <div class="modal-login-container" id="loginModal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeLoginModal()">&times;</span>
+      <h2 id="modalTitle" style="margin-bottom:14px;">Login</h2>
+      <div id="loginForm">
+        <input type="email" id="loginEmail" placeholder="Email">
+        <input type="password" id="loginPassword" placeholder="Password">
+        <button class="btn-submit" onclick="login()">Masuk</button>
+        <p class="switch-text">Belum punya akun? <span onclick="switchAuthMode('signup')">Daftar</span></p>
+      </div>
+      <div id="signupForm" style="display:none;">
+        <input type="email" id="signupEmail" placeholder="Email Baru">
+        <input type="password" id="signupPassword" placeholder="Password Baru">
+        <button class="btn-submit" onclick="signUp()">Daftar</button>
+        <p class="switch-text">Sudah punya akun? <span onclick="switchAuthMode('login')">Login</span></p>
+      </div>
     </div>
+  </div>
 
-    <!-- MODAL LOGIN & SIGN UP -->
-    <div id="login-modal" class="modal-login-container" onclick="closeLoginModal()">
-        <div class="modal-content-animated" onclick="event.stopPropagation()" style="max-width: 400px;">
-            <span class="close-lightbox-btn" onclick="closeLoginModal()" style="top: 12px; right: 18px; font-size: 28px;">&times;</span>
-            <h3 id="modal-main-title" style="color: #ffffff; text-align: center; margin-top: 0; font-size: 1.3rem;">AKUN ANGGOTA</h3>
-            <p id="modal-main-subtitle" style="font-size: 0.85rem; color: #94a3b8; text-align: center; margin-bottom: 1.2rem;">Masuk untuk mengelola media HAFAR'S</p>
-            
-            <input type="email" id="login-email" placeholder="Email Anggota" style="width: 100%; padding: 11px; margin-bottom: 12px; border: 1px solid #475569; background: #0f172a; color: white; border-radius: 8px; box-sizing: border-box;">
-            
-            <div style="position: relative; margin-bottom: 12px;">
-                <input type="password" id="login-password" placeholder="Password (min. 6 karakter)" style="width: 100%; padding: 11px 40px 11px 11px; border: 1px solid #475569; background: #0f172a; color: white; border-radius: 8px; box-sizing: border-box; margin-bottom: 0;">
-                <span id="toggle-pass-icon" onclick="togglePasswordVisibility('login-password', 'toggle-pass-icon')" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1.1rem; user-select: none;" title="Lihat/Sembunyikan Password">👁️</span>
-            </div>
-
-            <div id="signup-extra-fields" style="display: none; margin-bottom: 12px;">
-                <div style="position: relative;">
-                    <input type="password" id="login-password-confirm" placeholder="Ketik Ulang Password" style="width: 100%; padding: 11px 40px 11px 11px; border: 1px solid #475569; background: #0f172a; color: white; border-radius: 8px; box-sizing: border-box; margin-bottom: 0;">
-                    <span id="toggle-conf-icon" onclick="togglePasswordVisibility('login-password-confirm', 'toggle-conf-icon')" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1.1rem; user-select: none;" title="Lihat/Sembunyikan Password">👁️</span>
-                </div>
-            </div>
-            
-            <button onclick="login()" id="login-action-btn" style="width: 100%; padding: 11px; background: #2563eb; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 10px; transition: background 0.25s ease;">Masuk (Sign In)</button>
-            <button onclick="signUp()" id="signup-action-btn" style="display: none; width: 100%; padding: 11px; background: #10b981; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 10px; transition: background 0.25s ease;">Daftar Akun Baru (Sign Up)</button>
-            
-            <p id="switch-auth-text" style="text-align: center; font-size: 0.85rem; color: #94a3b8; margin-top: 10px; margin-bottom: 0;">
-                Belum punya akun? <a href="javascript:void(0)" onclick="switchAuthMode('signup')" style="color: #38bdf8; text-decoration: underline;">Buat akun baru</a>
-            </p>
-
-            <p id="login-error" style="color: #ef4444; font-size: 0.85rem; margin-top: 10px; text-align: center; margin-bottom: 0;"></p>
-        </div>
-    </div>
-
-    <div class="footer">&copy; 2026 HAFAR'S. Semua hak dilindungi. | <a href="privacy.html">Privacy & Policy</a></div>
-
-    <script src="auth.js"></script>
-    <script src="hafar-ai.js"></script>
-    
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="auth.js"></script>
+  <script src="hafar-ai.js"></script>
 </body>
 </html>
