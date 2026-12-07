@@ -2,118 +2,160 @@
     if (window.HafarAIInitialized) return;
     window.HafarAIInitialized = true;
 
-    const knowledgeBase = [
+    const STORAGE_KEY = "hafar_ai_chat_history_v4";
+
+    // Opsional: isi jika ingin mengaktifkan respon LLM langsung dari browser.
+    // Catatan keamanan: untuk web publik di GitHub Pages, batasi API key ketat di Google AI Studio
+    // atau gunakan endpoint proxy sendiri agar key tidak mudah disalahgunakan.
+    const AI_CONFIG = {
+        enabled: false, // ubah ke true jika sudah punya API key & ingin mode AI penuh aktif
+        apiKey: "",     // contoh: "AIzaSy..." (biarkan kosong jika memakai proxyUrl)
+        proxyUrl: "",   // opsional: URL backend/worker milikmu yang meneruskan ke Gemini API
+        model: "gemini-2.5-flash",
+        temperature: 0.75
+    };
+
+    const HAFAR_SYSTEM_CONTEXT = [
+        "Kamu adalah HAFAR AI, asisten percakapan cerdas di web HAFAR'S.",
+        "Gaya bahasamu santai, ramah, jelas, dan membantu dalam bahasa Indonesia.",
+        "Kamu bisa diajak basa-basi, ngobrol santai, menjawab pertanyaan umum apa saja, maupun menjelaskan hal seputar HAFAR'S.",
+        "Informasi inti seputar HAFAR'S:",
+        "- Pengembang/pengelola web: Muhammad Farchan Sabiilillah (CryszilaHans).",
+        "- Halaman web: Home (index.html), About Us (about.html), Gallery (gallery.html), Video (video.html), Latihan Soal (TKA_Matematika_Wajib.html), dan Privacy & Policy (privacy.html).",
+        "- Latihan Soal TKA: memiliki Mode Latihan (5 soal, tidak masuk leaderboard) dan Mode Ujian Resmi (Matematika Wajib 25 soal, Bahasa Indonesia 30 soal, Bahasa Inggris 30 soal; format PG, PGK, dan Benar/Salah matriks; ada timer, anti-cheat, Leaderboard Utama, dan Penalty Board).",
+        "- Akun anggota: diakses lewat Sidebar (☰) -> Login / Daftar Anggota menggunakan Firebase Auth.",
+        "Jika ada fakta internal HAFAR yang tidak tercantum di atas, jujur katakan belum ada datanya tanpa mengarang."
+    ].join("\n");
+
+    const LOCAL_HAFAR_TOPICS = [
         {
-            id: "halo",
-            keywords: ["halo", "hai", "hi", "pagi", "siang", "sore", "malam", "assalamualaikum", "p", "woi", "bot", "ai"],
-            priority: 1,
-            answer: "Halo! Aku **HAFAR AI**, asisten web HAFAR'S. Kamu bisa tanya soal fitur web, cara mulai latihan/ujian TKA, aturan leaderboard & anti-cheat, galeri/video, atau akses akun anggota."
+            match: ["pembuat", "buat", "bikin", "pendiri", "pengembang", "developer", "kreator", "pemilik"],
+            reply:
+                "Web dan proyek **HAFAR'S** dikembangkan dan dikelola oleh **Muhammad Farchan Sabiilillah** (**CryszilaHans**). Ada bagian dari proyek atau web HAFAR'S yang mau kamu bahas?"
         },
         {
-            id: "fitur_web",
-            keywords: ["fitur", "halaman", "menu", "web ini", "apa saja", "tentang web", "navigasi", "hafar"],
-            priority: 2,
-            answer: "Di web **HAFAR'S** tersedia beberapa halaman utama:\n• **Home** (`index.html`): Beranda utama.\n• **About Us** (`about.html`): Profil & informasi HAFAR'S.\n• **Gallery** (`gallery.html`): Koleksi foto/gambar.\n• **Video** (`video.html`): Koleksi video.\n• **Latihan Soal** (`TKA_Matematika_Wajib.html`): Simulasi & ujian TKA (Matematika Wajib, Bahasa Indonesia, Bahasa Inggris) lengkap dengan Leaderboard & Penalty Board.\n• **Privacy & Policy** (`privacy.html`): Kebijakan privasi."
+            match: ["halaman", "menu", "fitur", "navigasi", "hafar", "about", "gallery", "galeri", "video", "privacy"],
+            reply:
+                "Di **HAFAR'S** ada **Home**, **About Us**, **Gallery**, **Video**, **Latihan Soal** (simulasi & ujian TKA), serta **Privacy & Policy**. Kamu juga bisa masuk sebagai anggota lewat tombol **Login / Daftar Anggota** di sidebar."
         },
         {
-            id: "tka_mode",
-            keywords: ["ujian", "latihan", "tka", "mulai", "soal", "matematika", "indonesia", "inggris", "mode", "skor", "nilai"],
-            priority: 3,
-            answer: "Untuk mengerjakan **Latihan Soal TKA**, buka menu **Latihan Soal**, isi **Nama** dan **Asal**, lalu pilih mode:\n• **Mode Latihan**: 5 soal uji coba, tidak masuk leaderboard.\n• **Mode Ujian Resmi**: Matematika 25 soal, B. Indonesia & B. Inggris masing-masing 30 soal (campuran PG, PGK, dan Benar/Salah), aktifkan timer & anti-cheat, serta tercatat ke leaderboard."
+            match: ["tka", "ujian", "latihan", "soal", "matematika", "indonesia", "inggris", "leaderboard", "penalty", "curang", "anti-cheat", "anticheat"],
+            reply:
+                "Di **Latihan Soal TKA**, **Mode Latihan** menyajikan 5 soal uji coba tanpa masuk leaderboard, sedangkan **Mode Ujian Resmi** mengaktifkan timer, anti-cheat, **Leaderboard Utama** (0 pelanggaran), dan **Penalty Board**."
         },
         {
-            id: "anticheat_leaderboard",
-            keywords: ["curang", "kecurangan", "anti-cheat", "anticheat", "penalti", "penalty", "leaderboard", "peringkat", "pindah tab", "keluar", "waktu", "cancel", "batal"],
-            priority: 3,
-            answer: "Pada **Mode Ujian Resmi**:\n• Berpindah tab, menyembunyikan tab, atau meninggalkan halaman ujian bisa terdeteksi sistem anti-cheat dan mengurangi waktu/mencatat pelanggaran ke **Penalty Board**.\n• Skor yang bersih tanpa pelanggaran masuk ke **Leaderboard Utama** per mata pelajaran.\n• Membatalkan konfirmasi selesai ujian tidak memicu penalti."
-        },
-        {
-            id: "akun_login",
-            keywords: ["login", "daftar", "sign up", "akun", "anggota", "kontributor", "password", "sandi", "verifikasi", "email", "logout"],
-            priority: 3,
-            answer: "Untuk akses kontributor/anggota:\n1. Buka **Sidebar (☰)** lalu klik **Login / Daftar Anggota**.\n2. Masukkan **Email** dan **Password** (minimal 6 karakter).\n3. Jika mendaftar akun baru, klik **Buat akun baru**, isi konfirmasi password, dan cek email verifikasi (termasuk folder Spam)."
-        },
-        {
-            id: "gallery_video",
-            keywords: ["galeri", "gallery", "foto", "gambar", "video", "upload", "unggah", "media"],
-            priority: 2,
-            answer: "Halaman **Gallery** menampilkan koleksi foto dan halaman **Video** menampilkan koleksi video HAFAR'S. Anggota/kontributor yang sudah login dapat mengelola media sesuai akses yang tersedia di halaman terkait."
-        },
-        {
-            id: "privacy",
-            keywords: ["privasi", "privacy", "policy", "data", "cache", "localstorage", "firebase", "aman"],
-            priority: 2,
-            answer: "Detail pengelolaan data dan privasi bisa kamu baca di halaman **Privacy & Policy** (`privacy.html`). Data peringkat simulasi dapat tersimpan lokal di browser (`localStorage`) dan tersinkronisasi ke Firebase saat mode ujian."
-        },
-        {
-            id: "bantuan",
-            keywords: ["bantuan", "help", "tolong", "bingung", "cara", "pakai", "panduan", "menu bantuan"],
-            priority: 1,
-            answer: "Aku bisa bantu jawab pertanyaan seputar:\n• Cara mulai & mode **Latihan Soal TKA**\n• Aturan **Leaderboard & Anti-Cheat**\n• Cara **Login / Daftar Akun Anggota**\n• Navigasi **Gallery, Video, About Us, & Privacy**"
+            match: ["login", "masuk", "daftar", "signup", "akun", "anggota", "password", "sandi", "verifikasi", "logout"],
+            reply:
+                "Akses akun anggota ada di **Sidebar (☰) → Login / Daftar Anggota**. Gunakan email dan password (minimal 6 karakter), atau pilih **Buat akun baru** untuk mendaftar."
         }
     ];
 
-    const quickPrompts = [
-        "Fitur web ini apa saja?",
-        "Cara mulai ujian TKA",
-        "Aturan anti-cheat & leaderboard",
-        "Cara login / daftar akun"
-    ];
-
-    function normalizeText(str) {
-        return (str || "")
+    function normalize(text) {
+        return (text || "")
             .toLowerCase()
-            .replace(/[^a-z0-9\s]/g, " ")
+            .replace(/['’`]/g, "")
+            .replace(/[^a-z0-9\s-]/g, " ")
             .replace(/\s+/g, " ")
             .trim();
     }
 
-    function getBotReply(rawInput) {
-        const clean = normalizeText(rawInput);
-        if (!clean) {
-            return "Ketik pertanyaanmu dulu ya, misalnya tentang *cara mulai ujian*, *leaderboard*, atau *login anggota*.";
+    // Penanganan basa-basi & percakapan ringan langsung tanpa delay
+    function handleSmallTalk(rawInput) {
+        const clean = normalize(rawInput);
+        const words = clean.split(" ").filter(Boolean);
+
+        if (words.length <= 4 && /^(halo|hai|hi|hei|pagi|siang|sore|malam|assalamualaikum|p|tes|test|ping)\b/.test(clean)) {
+            return "Halo! Santai saja, mau ngobrol ringan, tanya apa saja, atau bahas seputar **HAFAR'S**? Silakan ketik aja!";
         }
 
-        const words = clean.split(" ");
-        let bestMatch = null;
-        let bestScore = 0;
-
-        for (const item of knowledgeBase) {
-            let score = 0;
-            for (const kw of item.keywords) {
-                const kwClean = normalizeText(kw);
-                if (!kwClean) continue;
-
-                if (clean === kwClean) {
-                    score += 10;
-                } else if (kwClean.includes(" ") && clean.includes(kwClean)) {
-                    score += 7;
-                } else if (words.includes(kwClean)) {
-                    score += 4;
-                } else if (kwClean.length >= 4 && clean.includes(kwClean)) {
-                    score += 2;
-                }
-            }
-
-            if (score > 0) {
-                score += (item.priority || 1) * 0.25;
-            }
-
-            if (score > bestScore) {
-                bestScore = score;
-                bestMatch = item;
-            }
+        if (/apa kabar|gimana kabarnya|kabar gimana|sehat ga|lagi apa|ngapain/.test(clean)) {
+            return "Kabarku baik dan siap diajak ngobrol! Lagi santai atau lagi ngerjain sesuatu nih? Mau basa-basi, tanya hal umum, atau cek fitur **HAFAR'S**?";
         }
 
-        if (bestMatch && bestScore >= 2) {
-            return bestMatch.answer;
+        if (/terima kasih|makasih|thanks|thx|mantap|keren|oke|ok|sip|siap/.test(clean) && words.length <= 4) {
+            return "Sama-sama! Kalau ada lagi yang mau ditanyain atau sekadar ngobrol lagi, kabari aja ya.";
         }
 
-        return "Maaf, aku belum menemukan jawaban spesifik untuk pertanyaan itu di panduan web HAFAR'S. Coba tanyakan soal **fitur web**, **latihan/ujian TKA**, **anti-cheat & leaderboard**, atau **login akun**.";
+        if (/siapa kamu|kamu siapa|nama kamu|lu siapa|bot apa/.test(clean)) {
+            return "Aku **HAFAR AI**—bisa diajak basa-basi, jawab pertanyaan macam-macam, sekaligus bantu info seputar **HAFAR'S**.";
+        }
+
+        return null;
     }
 
-    function formatMessageText(text) {
-        const escaped = text
+    function fallbackLocalReply(rawInput) {
+        const smallTalk = handleSmallTalk(rawInput);
+        if (smallTalk) return smallTalk;
+
+        const clean = normalize(rawInput);
+        for (const topic of LOCAL_HAFAR_TOPICS) {
+            if (topic.match.some((kw) => clean.includes(normalize(kw)))) {
+                return topic.reply;
+            }
+        }
+
+        if (!AI_CONFIG.enabled || (!AI_CONFIG.apiKey && !AI_CONFIG.proxyUrl)) {
+            return (
+                "Aku lagi berjalan dalam mode lokal karena konektor API eksternal belum diaktifkan. " +
+                "Untuk pertanyaan umum atau obrolan yang lebih luas, aktifkan `AI_CONFIG.enabled = true` dan isi `apiKey` atau `proxyUrl` di `hafar-ai.js`—sementara itu aku tetap bisa bantu jawab hal seputar **HAFAR'S** dan obrolan santai!"
+            );
+        }
+
+        return "Maaf, koneksi ke layanan AI sedang bermasalah sebentar. Coba kirim ulang pertanyaanmu beberapa saat lagi ya.";
+    }
+
+    async function askExternalAI(userMessage, chatHistory) {
+        if (!AI_CONFIG.enabled || (!AI_CONFIG.apiKey && !AI_CONFIG.proxyUrl)) {
+            return fallbackLocalReply(userMessage);
+        }
+
+        const smallTalk = handleSmallTalk(userMessage);
+        if (smallTalk) return smallTalk;
+
+        const recentTurns = (chatHistory || [])
+            .slice(-8)
+            .map((item) => ({
+                role: item.role === "me" ? "user" : "model",
+                parts: [{ text: item.text }]
+            }));
+
+        const payload = {
+            systemInstruction: {
+                parts: [{ text: HAFAR_SYSTEM_CONTEXT }]
+            },
+            contents: recentTurns.length > 0
+                ? recentTurns
+                : [{ role: "user", parts: [{ text: userMessage }] }],
+            generationConfig: {
+                temperature: AI_CONFIG.temperature
+            }
+        };
+
+        const endpoint = AI_CONFIG.proxyUrl
+            ? AI_CONFIG.proxyUrl
+            : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(AI_CONFIG.model)}:generateContent?key=${encodeURIComponent(AI_CONFIG.apiKey)}`;
+
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!candidateText || typeof candidateText !== "string") {
+            throw new Error("Empty response");
+        }
+
+        return candidateText.trim();
+    }
+
+    function formatRichText(text) {
+        const escaped = (text || "")
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;");
@@ -122,25 +164,41 @@
             .replace(/\n/g, "<br>");
     }
 
+    function loadHistory() {
+        try {
+            const raw = sessionStorage.getItem(STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function saveHistory(list) {
+        try {
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(-30)));
+        } catch (_) {}
+    }
+
     function injectStyles() {
-        if (document.getElementById("hafar-ai-styles")) return;
+        if (document.getElementById("hafar-ai-v4-style")) return;
         const style = document.createElement("style");
-        style.id = "hafar-ai-styles";
+        style.id = "hafar-ai-v4-style";
         style.textContent = `
             #hafar-ai-fab {
                 position: fixed;
                 bottom: 20px;
                 right: 20px;
                 z-index: 9998;
-                background: linear-gradient(135deg, #2563eb, #0284c7);
+                background: linear-gradient(135deg, #2563eb, #0ea5e9);
                 color: #ffffff;
-                border: 1px solid rgba(255, 255, 255, 0.2);
+                border: 1px solid rgba(255, 255, 255, 0.22);
                 border-radius: 999px;
-                padding: 12px 18px;
-                font-size: 0.95rem;
+                padding: 11px 17px;
+                font-size: 0.92rem;
                 font-weight: 700;
                 cursor: pointer;
-                box-shadow: 0 8px 24px rgba(2, 132, 199, 0.45);
+                box-shadow: 0 8px 24px rgba(14, 165, 233, 0.4);
                 display: flex;
                 align-items: center;
                 gap: 8px;
@@ -150,58 +208,64 @@
                 transform: translateY(-2px);
                 box-shadow: 0 12px 28px rgba(37, 99, 235, 0.55);
             }
-            #hafar-ai-panel {
+            #hafar-ai-window {
                 position: fixed;
-                bottom: 82px;
+                bottom: 80px;
                 right: 20px;
-                width: min(360px, calc(100vw - 32px));
-                max-height: min(520px, calc(100vh - 110px));
+                width: min(385px, calc(100vw - 32px));
+                max-height: min(550px, calc(100vh - 105px));
                 background: #0f172a;
                 color: #f8fafc;
                 border: 1px solid rgba(56, 189, 248, 0.35);
                 border-radius: 14px;
-                box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+                box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
                 z-index: 9999;
                 display: none;
                 flex-direction: column;
                 overflow: hidden;
-                font-family: inherit;
             }
-            #hafar-ai-panel.open {
+            #hafar-ai-window.open {
                 display: flex;
             }
-            .hafar-ai-header {
-                background: rgba(30, 41, 59, 0.95);
+            .hafar-ai-top {
+                background: rgba(30, 41, 59, 0.96);
                 padding: 12px 14px;
                 border-bottom: 1px solid rgba(255, 255, 255, 0.1);
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
+                gap: 8px;
             }
-            .hafar-ai-title {
-                font-weight: 700;
-                font-size: 0.95rem;
-                color: #38bdf8;
+            .hafar-ai-name {
                 margin: 0;
+                font-size: 0.95rem;
+                font-weight: 700;
+                color: #38bdf8;
             }
-            .hafar-ai-sub {
-                font-size: 0.75rem;
-                color: #94a3b8;
+            .hafar-ai-desc {
                 margin: 2px 0 0 0;
+                font-size: 0.72rem;
+                color: #94a3b8;
             }
-            .hafar-ai-close {
-                background: transparent;
-                border: none;
+            .hafar-ai-actions {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .hafar-ai-icon-btn {
+                background: rgba(15, 23, 42, 0.7);
+                border: 1px solid rgba(255, 255, 255, 0.12);
                 color: #cbd5e1;
-                font-size: 1.35rem;
-                line-height: 1;
+                border-radius: 6px;
+                padding: 3px 8px;
+                font-size: 0.75rem;
                 cursor: pointer;
-                padding: 2px 6px;
             }
-            .hafar-ai-close:hover {
+            .hafar-ai-icon-btn:hover {
                 color: #ffffff;
+                border-color: #38bdf8;
             }
-            .hafar-ai-messages {
+            .hafar-ai-body {
                 padding: 12px;
                 overflow-y: auto;
                 flex: 1;
@@ -209,68 +273,66 @@
                 flex-direction: column;
                 gap: 10px;
             }
-            .hafar-ai-msg {
-                max-width: 86%;
+            .hafar-ai-bubble {
+                max-width: 88%;
                 padding: 9px 12px;
                 border-radius: 10px;
-                font-size: 0.86rem;
-                line-height: 1.48;
+                font-size: 0.85rem;
+                line-height: 1.5;
                 word-wrap: break-word;
             }
-            .hafar-ai-msg.bot {
+            .hafar-ai-bubble.ai {
                 align-self: flex-start;
                 background: rgba(30, 41, 59, 0.95);
                 border: 1px solid rgba(255, 255, 255, 0.08);
                 color: #e2e8f0;
             }
-            .hafar-ai-msg.user {
+            .hafar-ai-bubble.me {
                 align-self: flex-end;
                 background: #2563eb;
                 color: #ffffff;
-                font-weight: 500;
             }
-            .hafar-ai-quick {
-                padding: 6px 12px 8px 12px;
+            .hafar-ai-suggestions {
+                padding: 7px 12px;
                 display: flex;
                 flex-wrap: wrap;
                 gap: 6px;
+                background: rgba(15, 23, 42, 0.9);
                 border-top: 1px solid rgba(255, 255, 255, 0.06);
-                background: rgba(15, 23, 42, 0.85);
             }
-            .hafar-ai-chip {
-                background: rgba(30, 41, 59, 0.9);
+            .hafar-ai-tag {
+                background: rgba(30, 41, 59, 0.95);
                 color: #7dd3fc;
                 border: 1px solid rgba(56, 189, 248, 0.3);
                 border-radius: 999px;
                 padding: 4px 10px;
-                font-size: 0.74rem;
+                font-size: 0.73rem;
                 cursor: pointer;
-                transition: background 0.15s ease;
             }
-            .hafar-ai-chip:hover {
+            .hafar-ai-tag:hover {
                 background: rgba(56, 189, 248, 0.2);
             }
-            .hafar-ai-form {
+            .hafar-ai-input-row {
                 display: flex;
                 gap: 8px;
                 padding: 10px 12px;
                 border-top: 1px solid rgba(255, 255, 255, 0.1);
                 background: #0f172a;
             }
-            #hafar-ai-input {
+            #hafar-ai-prompt {
                 flex: 1;
                 padding: 9px 11px;
                 border-radius: 8px;
                 border: 1px solid #334155;
                 background: #1e293b;
                 color: #ffffff;
-                font-size: 0.86rem;
+                font-size: 0.85rem;
                 outline: none;
             }
-            #hafar-ai-input:focus {
+            #hafar-ai-prompt:focus {
                 border-color: #38bdf8;
             }
-            #hafar-ai-send {
+            #hafar-ai-submit {
                 padding: 9px 14px;
                 border-radius: 8px;
                 border: none;
@@ -280,109 +342,160 @@
                 font-size: 0.85rem;
                 cursor: pointer;
             }
-            #hafar-ai-send:hover {
+            #hafar-ai-submit:hover {
                 background: #059669;
             }
         `;
         document.head.appendChild(style);
     }
 
-    function createWidget() {
+    function mountAssistant() {
         if (document.getElementById("hafar-ai-fab")) return;
 
         const fab = document.createElement("button");
         fab.id = "hafar-ai-fab";
         fab.type = "button";
-        fab.innerHTML = "<span>🤖</span><span>Tanya HAFAR AI</span>";
+        fab.innerHTML = "<span>🤖</span><span>HAFAR AI</span>";
 
-        const panel = document.createElement("div");
-        panel.id = "hafar-ai-panel";
-        panel.setAttribute("role", "dialog");
-        panel.setAttribute("aria-label", "Asisten AI HAFAR'S");
+        const win = document.createElement("div");
+        win.id = "hafar-ai-window";
+        win.setAttribute("role", "dialog");
+        win.setAttribute("aria-label", "HAFAR AI");
 
-        panel.innerHTML = `
-            <div class="hafar-ai-header">
+        win.innerHTML = `
+            <div class="hafar-ai-top">
                 <div>
-                    <p class="hafar-ai-title">🤖 HAFAR AI Assistant</p>
-                    <p class="hafar-ai-sub">Panduan fitur, TKA, & akun web HAFAR'S</p>
+                    <p class="hafar-ai-name">🤖 HAFAR AI</p>
+                    <p class="hafar-ai-desc">Basa-basi, tanya apa saja, & info HAFAR'S</p>
                 </div>
-                <button type="button" class="hafar-ai-close" id="hafar-ai-close" aria-label="Tutup chat">&times;</button>
+                <div class="hafar-ai-actions">
+                    <button type="button" class="hafar-ai-icon-btn" id="hafar-ai-clear" title="Hapus riwayat chat">Reset</button>
+                    <button type="button" class="hafar-ai-icon-btn" id="hafar-ai-close" title="Tutup">&times;</button>
+                </div>
             </div>
-            <div class="hafar-ai-messages" id="hafar-ai-messages"></div>
-            <div class="hafar-ai-quick" id="hafar-ai-quick"></div>
-            <form class="hafar-ai-form" id="hafar-ai-form">
-                <input type="text" id="hafar-ai-input" placeholder="Tanya seputar web HAFAR'S..." autocomplete="off" />
-                <button type="submit" id="hafar-ai-send">Kirim</button>
+            <div class="hafar-ai-body" id="hafar-ai-body"></div>
+            <div class="hafar-ai-suggestions" id="hafar-ai-suggestions"></div>
+            <form class="hafar-ai-input-row" id="hafar-ai-form">
+                <input type="text" id="hafar-ai-prompt" placeholder="Ngobrol, tanya apa saja, atau soal HAFAR..." autocomplete="off" />
+                <button type="submit" id="hafar-ai-submit">Kirim</button>
             </form>
         `;
 
-        document.body.appendChild(panel);
+        document.body.appendChild(win);
         document.body.appendChild(fab);
 
-        const messagesEl = document.getElementById("hafar-ai-messages");
-        const quickEl = document.getElementById("hafar-ai-quick");
+        const bodyEl = document.getElementById("hafar-ai-body");
+        const sugEl = document.getElementById("hafar-ai-suggestions");
         const formEl = document.getElementById("hafar-ai-form");
-        const inputEl = document.getElementById("hafar-ai-input");
+        const promptEl = document.getElementById("hafar-ai-prompt");
         const closeBtn = document.getElementById("hafar-ai-close");
+        const clearBtn = document.getElementById("hafar-ai-clear");
 
-        function appendMessage(sender, text) {
-            const bubble = document.createElement("div");
-            bubble.className = `hafar-ai-msg ${sender}`;
-            bubble.innerHTML = formatMessageText(text);
-            messagesEl.appendChild(bubble);
-            messagesEl.scrollTop = messagesEl.scrollHeight;
+        let history = loadHistory();
+        let isBusy = false;
+
+        function renderBubble(role, content, isTemp = false) {
+            const div = document.createElement("div");
+            div.className = `hafar-ai-bubble ${role}`;
+            if (isTemp) div.dataset.temp = "1";
+            div.innerHTML = formatRichText(content);
+            bodyEl.appendChild(div);
+            bodyEl.scrollTop = bodyEl.scrollHeight;
+            return div;
         }
 
-        function handleUserQuery(text) {
-            const trimmed = (text || "").trim();
-            if (!trimmed) return;
-            appendMessage("user", trimmed);
-            const reply = getBotReply(trimmed);
-            setTimeout(() => appendMessage("bot", reply), 140);
+        function removeTempBubbles() {
+            bodyEl.querySelectorAll('[data-temp="1"]').forEach((el) => el.remove());
         }
 
-        quickPrompts.forEach((promptText) => {
-            const chip = document.createElement("button");
-            chip.type = "button";
-            chip.className = "hafar-ai-chip";
-            chip.textContent = promptText;
-            chip.addEventListener("click", () => {
-                if (!panel.classList.contains("open")) {
-                    panel.classList.add("open");
-                }
-                handleUserQuery(promptText);
+        function ensureGreeting() {
+            if (history.length === 0) {
+                const welcome =
+                    "Halo! Aku **HAFAR AI**. Bisa diajak basa-basi santai, jawab pertanyaan apa saja, atau bantu seputar **HAFAR'S**. Mau mulai dari mana?";
+                history.push({ role: "ai", text: welcome });
+                saveHistory(history);
+            }
+            bodyEl.innerHTML = "";
+            history.forEach((m) => renderBubble(m.role, m.text));
+        }
+
+        async function ask(questionText) {
+            const trimmed = (questionText || "").trim();
+            if (!trimmed || isBusy) return;
+
+            isBusy = true;
+            history.push({ role: "me", text: trimmed });
+            saveHistory(history);
+            renderBubble("me", trimmed);
+
+            const typingEl = renderBubble("ai", "Sedang mengetik...", true);
+
+            try {
+                const answer = await askExternalAI(trimmed, history);
+                removeTempBubbles();
+                history.push({ role: "ai", text: answer });
+                saveHistory(history);
+                renderBubble("ai", answer);
+            } catch (_) {
+                removeTempBubbles();
+                const fallback = fallbackLocalReply(trimmed);
+                history.push({ role: "ai", text: fallback });
+                saveHistory(history);
+                renderBubble("ai", fallback);
+            } finally {
+                isBusy = false;
+            }
+        }
+
+        const quickTopics = [
+            "Halo, apa kabar?",
+            "Siapa pembuat HAFAR'S?",
+            "Cara mulai ujian TKA",
+            "Bantu jelasin ide / konsep"
+        ];
+
+        quickTopics.forEach((q) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "hafar-ai-tag";
+            btn.textContent = q;
+            btn.addEventListener("click", () => {
+                win.classList.add("open");
+                ensureGreeting();
+                ask(q);
             });
-            quickEl.appendChild(chip);
+            sugEl.appendChild(btn);
         });
 
         fab.addEventListener("click", () => {
-            panel.classList.toggle("open");
-            if (panel.classList.contains("open")) {
-                if (messagesEl.children.length === 0) {
-                    appendMessage(
-                        "bot",
-                        "Halo! Ada yang ingin kamu tanyakan seputar web **HAFAR'S**? Pilih topik di bawah atau ketik pertanyaanmu."
-                    );
-                }
-                inputEl.focus();
+            win.classList.toggle("open");
+            if (win.classList.contains("open")) {
+                ensureGreeting();
+                promptEl.focus();
             }
         });
 
         closeBtn.addEventListener("click", () => {
-            panel.classList.remove("open");
+            win.classList.remove("open");
+        });
+
+        clearBtn.addEventListener("click", () => {
+            history = [];
+            sessionStorage.removeItem(STORAGE_KEY);
+            ensureGreeting();
         });
 
         formEl.addEventListener("submit", (e) => {
             e.preventDefault();
-            const val = inputEl.value;
-            inputEl.value = "";
-            handleUserQuery(val);
+            const val = promptEl.value;
+            promptEl.value = "";
+            ask(val);
         });
     }
 
     function init() {
         injectStyles();
-        createWidget();
+        mountAssistant();
     }
 
     if (document.readyState === "loading") {
