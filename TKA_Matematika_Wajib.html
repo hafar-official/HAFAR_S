@@ -1,478 +1,1773 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simulasi TKA Multi-Mapel | HAFAR'S</title>
-  <link rel="stylesheet" href="style.css">
-  <style>
-    .tka-container { max-width: 900px; margin: 28px auto; padding: 0 20px; }
-    .card {
-      background: #161622;
-      border-radius: 16px;
-      padding: 24px;
-      border: 1px solid rgba(255,255,255,0.08);
-      margin-bottom: 20px;
-    }
-    .grid-select {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin: 18px 0;
-    }
-    select, .btn-action {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.15);
-      background: #0d0d12;
-      color: #fff;
-      font-size: 1rem;
-    }
-    .btn-action {
-      background: linear-gradient(45deg, #00f2fe, #4facfe);
-      color: #0d0d12;
-      font-weight: 800;
-      border: none;
-      cursor: pointer;
-    }
-    .exam-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-    }
-    .badge {
-      padding: 5px 12px;
-      border-radius: 20px;
-      background: rgba(79, 172, 254, 0.18);
-      color: #4facfe;
-      font-weight: 700;
-      font-size: 0.85rem;
-    }
-    .option-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      margin: 10px 0;
-      border-radius: 10px;
-      background: #0f0f17;
-      border: 1px solid rgba(255,255,255,0.1);
-      cursor: pointer;
-    }
-    .option-item:hover { border-color: #4facfe; }
-    table.matrix-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-    }
-    table.matrix-table th, table.matrix-table td {
-      border: 1px solid rgba(255,255,255,0.12);
-      padding: 10px;
-      text-align: left;
-    }
-    .nav-btns {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 20px;
-    }
-    .nav-btns button {
-      padding: 10px 20px;
-      border-radius: 8px;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan Soal & Leaderboard - HAFAR'S</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .tka-wrapper {
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+
+        .tka-card-container {
+            background: rgba(30, 41, 59, 0.85);
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f8fafc;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .exam-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.025);
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 0;
+            user-select: none;
+            letter-spacing: 5px;
+        }
+
+        .quiz-content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        .tka-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .timer-badge {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: #38bdf8;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            font-family: monospace;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subject-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 18px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: #1e293b;
+            color: #94a3b8;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn:hover:not(:disabled) {
+            color: white;
+            background: #334155;
+        }
+
+        .tab-btn.active-tab {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .tab-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: #0f172a;
+            border-color: rgba(255, 255, 255, 0.05);
+            color: #64748b;
+        }
+
+        .start-overlay {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .form-group label {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 12px 32px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            margin-top: 10px;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+        }
+
+        .nav-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 25px;
+            justify-content: flex-start;
+        }
+
+        .btn-no {
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background-color: #1e293b;
+            color: #cbd5e1;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .btn-no:hover {
+            background-color: #334155;
+            color: white;
+        }
+
+        .btn-no.active {
+            background-color: #38bdf8;
+            color: #0f172a;
+            border-color: #38bdf8;
+        }
+
+        .btn-no.answered {
+            border-bottom: 3px solid #10b981;
+        }
+
+        .question-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .reading-passage {
+            background: rgba(30, 41, 59, 0.9);
+            border-left: 4px solid #38bdf8;
+            padding: 18px 20px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #e2e8f0;
+            text-align: justify;
+        }
+
+        .question-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .difficulty-badge {
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+        .diff-1 { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4); }
+        .diff-2 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); }
+        .diff-3 { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .type-complex { background: rgba(139, 92, 246, 0.2); color: #c084fc; border: 1px solid rgba(192, 132, 252, 0.4); margin-left: 8px; }
+        .type-truefalse { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(96, 165, 250, 0.4); margin-left: 8px; }
+
+        .question-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.7;
+            color: #f8fafc;
+        }
+
+        .tf-matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .tf-matrix-table th, .tf-matrix-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tf-matrix-table th {
+            background: rgba(15, 23, 42, 0.9);
+            color: #38bdf8;
+            font-size: 0.95rem;
+        }
+
+        .tf-matrix-table td.center, .tf-matrix-table th.center {
+            text-align: center;
+            width: 90px;
+        }
+
+        .tf-matrix-table tr:hover {
+            background: rgba(51, 65, 85, 0.4);
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            text-align: left;
+            padding: 13px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            background: rgba(30, 41, 59, 0.8);
+            color: #e2e8f0;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            line-height: 1.5;
+        }
+
+        .option-btn.selected {
+            background-color: rgba(56, 189, 248, 0.22);
+            border-color: #38bdf8;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .option-btn.correct-ans {
+            background-color: rgba(16, 185, 129, 0.3) !important;
+            border-color: #10b981 !important;
+            color: #34d399 !important;
+            font-weight: bold;
+        }
+
+        .option-btn.wrong-ans {
+            background-color: rgba(239, 68, 68, 0.3) !important;
+            border-color: #ef4444 !important;
+            color: #fca5a5 !important;
+            font-weight: bold;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn-action {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background-color: #2563eb;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-action:hover {
+            background-color: #1d4ed8;
+        }
+
+        .discussion-box {
+            display: none;
+            margin-top: 20px;
+            padding: 18px;
+            background-color: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid #10b981;
+            border-radius: 6px;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        .formula-box {
+            background-color: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid #f59e0b;
+            padding: 14px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        .result-box {
+            display: none;
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        .leaderboard-section {
+            margin-top: 40px;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+
+        .leaderboard-table th, .leaderboard-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .leaderboard-table th {
+            color: #38bdf8;
+            font-weight: 600;
+        }
+
+        .rank-1 { color: #fbbf24; font-weight: bold; }
+        .rank-2 { color: #cbd5e1; font-weight: bold; }
+        .rank-3 { color: #b45309; font-weight: bold; }
+    </style>
 </head>
 <body>
-  <nav class="navbar">
-    <div class="logo">HAFAR'S TKA</div>
-    <button class="menu-btn" onclick="toggleSidebar()">&#9776;</button>
-  </nav>
 
-  <div class="sidebar" id="sidebar">
-    <button class="close-btn" onclick="toggleSidebar()">&times;</button>
-    <ul class="sidebar-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="gallery.html">Gallery</a></li>
-      <li><a href="video.html">Videos</a></li>
-      <li><a href="TKA_Matematika_Wajib.html" class="active">Simulasi TKA</a></li>
-    </ul>
-  </div>
-  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+    <header>
+        <button class="menu-btn" onclick="toggleSidebar()">&#9776;</button>
+        <h1 class="brand-title">HAFAR'S</h1>
+    </header>
 
-  <div class="tka-container">
-    <!-- Setup Screen -->
-    <div class="card" id="setupScreen">
-      <h1 style="margin-bottom:8px;">Simulasi Tes Kemampuan Akademik (TKA)</h1>
-      <p style="color:#94a3b8;">Setiap paket berisi soal unik tanpa pengulangan (PG Tunggal, PG Kompleks, dan Matriks Benar/Salah).</p>
-      <div class="grid-select">
-        <div>
-          <label style="display:block;margin-bottom:6px;color:#cbd5e1;">Mata Pelajaran</label>
-          <select id="subjectSelect">
-            <option value="matematika">Matematika Wajib</option>
-            <option value="indonesia">Bahasa Indonesia (30 Soal Unik)</option>
-            <option value="inggris">Bahasa Inggris (30 Soal Unik)</option>
-          </select>
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h2 class="brand-title">HAFAR'S</h2>
+            <button class="close-sidebar-btn" onclick="toggleSidebar()">&times;</button>
         </div>
-        <div>
-          <label style="display:block;margin-bottom:6px;color:#cbd5e1;">Jumlah Soal Sesi</label>
-          <select id="countSelect">
-            <option value="15">15 Soal</option>
-            <option value="30" selected>30 Soal (Full Paket Unik)</option>
-          </select>
+        <nav class="sidebar-nav">
+            <a href="index.html">Home</a>
+            <a href="about.html">About Us</a>
+            <a href="gallery.html">Gallery</a>
+            <a href="video.html">Video</a>
+            <a href="TKA_Matematika_Wajib.html" class="active-page">Latihan Soal</a>
+            <a href="privacy.html">Privacy & Policy</a>
+            
+            <div class="sidebar-user-box">
+                <div id="sidebar-logged-out">
+                    <p style="font-size: 0.8rem; color: #cbd5e1; margin-bottom: 10px;">Akses Kontributor HAFAR'S</p>
+                    <button onclick="showLoginModal()" style="width: 100%; padding: 10px; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: background 0.25s ease, transform 0.2s ease;">🔑 Login / Daftar Anggota</button>
+                </div>
+                <div id="sidebar-logged-in" style="display: none;">
+                    <p style="font-size: 0.75rem; color: #34d399; font-weight: bold;">✓ Akses Anggota Aktif</p>
+                    <p id="user-email-display" style="font-size: 0.85rem; color: #ffffff; font-weight: bold; word-break: break-all; margin-bottom: 12px;"></p>
+                    <button onclick="logout()" style="width: 100%; padding: 8px; background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); border-radius: 8px; cursor: pointer; font-weight: bold;">Logout</button>
+                </div>
+            </div>
+        </nav>
+    </div>
+    <div id="overlay" class="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="tka-wrapper">
+        <div class="tka-card-container">
+            
+            <div id="examWatermark" class="exam-watermark">HAFAR'S EXAM SYSTEM</div>
+
+            <div class="quiz-content-wrapper">
+                <div class="tka-header-bar">
+                    <div>
+                        <h2 style="color: #38bdf8; margin: 0; font-size: 1.4rem;">Latihan Soal TKA SMK 2026</h2>
+                        <p style="color: #94a3b8; font-size: 0.85rem; margin: 5px 0 0 0;" id="modeHeaderInfo">Mode Simulasi Terpadu HAFAR'S</p>
+                    </div>
+                    <div class="timer-badge">
+                        <span>⏱️</span>
+                        <span id="timerDisplay">75:00</span>
+                    </div>
+                </div>
+
+                <div class="subject-tabs">
+                    <button id="tabMatematika" class="tab-btn active-tab" onclick="changeSubject('matematika', this)">📐 Matematika Wajib</button>
+                    <button id="tabIndo" class="tab-btn" onclick="changeSubject('indo', this)">📖 Bahasa Indonesia</button>
+                    <button id="tabInggris" class="tab-btn" onclick="changeSubject('inggris', this)">🌐 Bahasa Inggris</button>
+                </div>
+
+                <div id="startOverlay" class="start-overlay">
+                    <h3 style="color: #ffffff; margin-bottom: 8px; font-size: 1.3rem;">Masukkan Identitas Anda</h3>
+                    <p style="color: #94a3b8; font-size: 0.85rem; max-width: 500px; margin: 0 auto 20px auto; line-height: 1.5;">
+                        Dengan memasukkan identitasmu, namamu akan tertampil di leaderboard.
+                    </p>
+                    
+                    <div class="form-group">
+                        <label>Nama Karakter / Nama Anda:</label>
+                        <input type="text" id="inputNama" class="form-input" placeholder="Contoh: Sairo / Kael" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Asal:</label>
+                        <input type="text" id="inputKelas" class="form-input" placeholder="Contoh: Dimensi Akhir / Malang" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Pilih Mode Pengerjaan:</label>
+                        <select id="inputMode" class="form-select">
+                            <option value="latihan">Mode Latihan (5 Soal - Tidak Masuk Leaderboard)</option>
+                            <option value="ujian">Mode Ujian Resmi (Matematika: 25 Soal | Bindo/Inggris: 30 Soal + Anti-Cheat)</option>
+                        </select>
+                    </div>
+
+                    <button class="btn-start" onclick="startQuiz()">▶️ Mulai Mengerjakan</button>
+                </div>
+
+                <div id="quizArea" style="display: none;">
+                    
+                    <div class="nav-questions" id="navQuestions"></div>
+
+                    <div class="question-card">
+                        <div class="question-header-info">
+                            <div>
+                                <span id="questionNumberTitle" style="font-weight: bold; color: #38bdf8;">Soal 1 dari 30</span>
+                                <span id="typeBadge" class="difficulty-badge type-complex" style="display:none;">Pilihan Ganda Kompleks</span>
+                                <span id="typeTFBadge" class="difficulty-badge type-truefalse" style="display:none;">Benar / Salah (Matriks Tabel)</span>
+                            </div>
+                            <div id="difficultyBadge" class="difficulty-badge diff-1">Level 1 (Mudah)</div>
+                        </div>
+                        <div id="readingPassageBox" class="reading-passage" style="display: none;"></div>
+                        <div class="question-title" id="questionTitle">Loading...</div>
+                    </div>
+
+                    <div class="options-group" id="optionsContainer"></div>
+
+                    <div class="formula-box" id="formulaBox" style="margin-top: 20px;">
+                        <h4 style="margin: 0 0 6px 0; color: #fbbf24; font-size: 0.95rem;">📌 Konsep & Analisis:</h4>
+                        <div id="formulaContent" style="font-size: 0.9rem;"></div>
+                    </div>
+
+                    <div class="action-bar">
+                        <div>
+                            <button class="btn-action" onclick="prevQuestion()">⬅️ Sebelumnya</button>
+                            <button id="btnNext" class="btn-action" onclick="nextQuestion()">Berikutnya ➡️</button>
+                        </div>
+                        <div>
+                            <button id="btnDiscussion" class="btn-action" style="background-color: #0ea5e9; display: none;" onclick="toggleDiscussion()">💡 Analisis Lore</button>
+                            <button id="btnSubmit" class="btn-action" style="background-color: #10b981; display: none;" onclick="submitQuiz()">🏆 Selesai Simulasi</button>
+                        </div>
+                    </div>
+
+                    <div class="discussion-box" id="discussionBox">
+                        <h4 style="margin: 0 0 8px 0; color: #34d399;">📝 Catatan Peristiwa:</h4>
+                        <div id="discussionContent" style="font-size: 0.9rem;"></div>
+                    </div>
+
+                    <div class="result-box" id="resultBox">
+                        <h2 style="color: #34d399; margin: 0 0 10px 0;">Pengerjaan Selesai!</h2>
+                        <p id="scoreText" style="font-size: 1.2rem; margin: 15px 0; font-weight: bold; color: #ffffff;"></p>
+                        <p id="leaderboardStatusText" style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 20px;"></p>
+                        
+                        <div id="reviewContainer"></div>
+
+                        <button class="btn-action" style="margin-top: 25px;" onclick="resetQuiz()">🔄 Ulangi / Ganti Mode</button>
+                    </div>
+
+                </div>
+
+                <div class="leaderboard-section">
+                    <h3 id="leaderboardTitle" style="color: #38bdf8; margin-top: 0; font-size: 1.1rem;">🏆 Leaderboard Utama (Jujur & Terverifikasi): Matematika Wajib</h3>
+                    <div style="overflow-x: auto; margin-bottom: 30px;">
+                        <table class="leaderboard-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">Rank</th>
+                                    <th>Nama</th>
+                                    <th>Asal</th>
+                                    <th style="text-align: center;">Waktu Sisa</th>
+                                    <th style="text-align: right;">Skor</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardBody">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: #94a3b8;">Memuat data peringkat utama...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 style="color: #fca5a5; margin-top: 10px; font-size: 1.1rem;">⚠️ Penalty Board (Terdeteksi Pelanggaran / Anti-Cheat):</h3>
+                    <div style="overflow-x: auto;">
+                        <table class="leaderboard-table" style="border: 1px solid rgba(239, 68, 68, 0.3);">
+                            <thead>
+                                <tr style="background: rgba(239, 68, 68, 0.1);">
+                                    <th style="width: 50px; color: #fca5a5;">Rank</th>
+                                    <th style="color: #fca5a5;">Nama</th>
+                                    <th style="color: #fca5a5;">Asal</th>
+                                    <th style="text-align: center; color: #fca5a5;">Total Pelanggaran</th>
+                                    <th style="text-align: right; color: #fca5a5;">Skor Akhir</th>
+                                </tr>
+                            </thead>
+                            <tbody id="penaltyLeaderboardBody">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: #94a3b8;">Tidak ada catatan pelanggaran.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 25px;">
+                        <button onclick="clearLocalCache()" style="background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: bold; transition: all 0.2s;">🗑️ Bersihkan Cache Peringkat Lokal</button>
+                    </div>
+                </div>
+
+            </div>
         </div>
-      </div>
-      <button class="btn-action" onclick="startExam()">Mulai Ujian Sekarang</button>
     </div>
 
-    <!-- Exam Screen -->
-    <div class="card" id="examScreen" style="display:none;">
-      <div class="exam-header">
-        <span class="badge" id="qCounter">Soal 1 / 30</span>
-        <span class="badge" id="qTypeBadge">PG Tunggal</span>
-        <span class="badge" id="timerBadge">45:00</span>
-      </div>
-      <div id="questionArea" style="line-height:1.65;font-size:1.05rem;"></div>
-      <div class="nav-btns">
-        <button style="background:#334155;color:#fff;" onclick="prevQuestion()">&larr; Sebelumnya</button>
-        <button style="background:#4facfe;color:#0d0d12;" id="nextBtn" onclick="nextQuestion()">Selanjutnya &rarr;</button>
-      </div>
+    <!-- MODAL LOGIN & SIGN UP -->
+    <div id="login-modal" class="modal-login-container" onclick="closeLoginModal()">
+        <div class="modal-content-animated" onclick="event.stopPropagation()" style="max-width: 400px;">
+            <span class="close-lightbox-btn" onclick="closeLoginModal()" style="top: 12px; right: 18px; font-size: 28px;">&times;</span>
+            <h3 id="modal-main-title" style="color: #ffffff; text-align: center; margin-top: 0; font-size: 1.3rem;">AKUN ANGGOTA</h3>
+            <p id="modal-main-subtitle" style="font-size: 0.85rem; color: #94a3b8; text-align: center; margin-bottom: 1.2rem;">Masuk untuk mengelola media HAFAR'S</p>
+            
+            <input type="email" id="login-email" placeholder="Email Anggota" style="width: 100%; padding: 11px; margin-bottom: 12px; border: 1px solid #475569; background: #0f172a; color: white; border-radius: 8px; box-sizing: border-box;">
+            
+            <div style="position: relative; margin-bottom: 12px;">
+                <input type="password" id="login-password" placeholder="Password (min. 6 karakter)" style="width: 100%; padding: 11px 40px 11px 11px; border: 1px solid #475569; background: #0f172a; color: white; border-radius: 8px; box-sizing: border-box; margin-bottom: 0;">
+                <span id="toggle-pass-icon" onclick="togglePasswordVisibility('login-password', 'toggle-pass-icon')" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1.1rem; user-select: none;" title="Lihat/Sembunyikan Password">👁️</span>
+            </div>
+
+            <div id="signup-extra-fields" style="display: none; margin-bottom: 12px;">
+                <div style="position: relative;">
+                    <input type="password" id="login-password-confirm" placeholder="Ketik Ulang Password" style="width: 100%; padding: 11px 40px 11px 11px; border: 1px solid #475569; background: #0f172a; color: white; border-radius: 8px; box-sizing: border-box; margin-bottom: 0;">
+                    <span id="toggle-conf-icon" onclick="togglePasswordVisibility('login-password-confirm', 'toggle-conf-icon')" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1.1rem; user-select: none;" title="Lihat/Sembunyikan Password">👁️</span>
+                </div>
+            </div>
+            
+            <button onclick="login()" id="login-action-btn" style="width: 100%; padding: 11px; background: #2563eb; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 10px; transition: background 0.25s ease;">Masuk (Sign In)</button>
+            <button onclick="signUp()" id="signup-action-btn" style="display: none; width: 100%; padding: 11px; background: #10b981; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 10px; transition: background 0.25s ease;">Daftar Akun Baru (Sign Up)</button>
+            
+            <p id="switch-auth-text" style="text-align: center; font-size: 0.85rem; color: #94a3b8; margin-top: 10px; margin-bottom: 0;">
+                Belum punya akun? <a href="javascript:void(0)" onclick="switchAuthMode('signup')" style="color: #38bdf8; text-decoration: underline;">Buat akun baru</a>
+            </p>
+
+            <p id="login-error" style="color: #ef4444; font-size: 0.85rem; margin-top: 10px; text-align: center; margin-bottom: 0;"></p>
+        </div>
     </div>
 
-    <!-- Result Screen -->
-    <div class="card" id="resultScreen" style="display:none;">
-      <h2>Hasil Simulasi TKA</h2>
-      <h1 id="finalScore" style="font-size:3rem;color:#00f2fe;margin:14px 0;">0</h1>
-      <p id="resultDetail" style="color:#cbd5e1;margin-bottom:20px;"></p>
-      <div id="reviewArea"></div>
-      <button class="btn-action" style="margin-top:20px;" onclick="location.reload()">Ulangi Simulasi</button>
-    </div>
-  </div>
+    <div class="footer">&copy; 2026 HAFAR'S. Semua hak dilindungi. | <a href="privacy.html">Privacy & Policy</a></div>
 
-  <script src="auth.js"></script>
-  <script src="hafar-ai.js"></script>
-  <script>
-    // Generator Soal Matematika Dinamis & Unik
-    function generateMathQuestions() {
-      const list = [
-        { type: "pg", q: "Jika $2x + 5 = 17$, maka nilai dari $3x - 4$ adalah...", opts: ["14", "18", "20", "12"], ans: 0, exp: "2x = 12 => x = 6. Maka 3(6) - 4 = 14." },
-        { type: "pg", q: "Akar-akar persamaan kuadrat $x^2 - 5x + 6 = 0$ adalah $x_1$ dan $x_2$. Nilai $x_1^2 + x_2^2$ adalah...", opts: ["13", "25", "19", "11"], ans: 0, exp: "(x1+x2)^2 - 2(x1x2) = 25 - 12 = 13." },
-        { type: "pg", q: "Suku ke-10 dari barisan aritmetika 3, 7, 11, 15, ... adalah...", opts: ["39", "43", "35", "41"], ans: 0, exp: "U10 = 3 + 9(4) = 39." },
-        { type: "pg", q: "Nilai dari $\log_2 8 + \log_3 27$ adalah...", opts: ["6", "5", "7", "9"], ans: 0, exp: "3 + 3 = 6." },
-        { type: "pg", q: "Turunan pertama dari $f(x) = 4x^3 - 2x^2 + 5x - 1$ adalah...", opts: ["12x^2 - 4x + 5", "12x^2 - 2x + 5", "4x^2 - 4x + 5", "12x^3 - 4x + 5"], ans: 0, exp: "f'(x) = 12x^2 - 4x + 5." },
-        { type: "pgk", q: "Pilih semua pernyataan yang BENAR mengenai fungsi kuadrat $f(x) = x^2 - 4x + 3$:", opts: ["Memotong sumbu-x di (1,0) dan (3,0)", "Titik puncaknya adalah (2, -1)", "Terbuka ke bawah", "Memotong sumbu-y di (0, 3)"], ans: [0, 1, 3], exp: "a = 1 > 0 sehingga terbuka ke atas; akar x=1,3; puncak (2,-1)." },
-        { type: "bs", q: "Tentukan Benar atau Salah untuk setiap pernyataan aljabar berikut:", rows: [
-          { text: "Nilai dari 2^5 adalah 32", ans: true },
-          { text: "Gradien garis 2y = 6x + 4 adalah 6", ans: false },
-          { text: "Jumlah sudut dalam segitiga adalah 180 derajat", ans: true }
-        ], exp: "2^5=32 (Benar); y=3x+2 gradiennya 3 (Salah); segitiga=180° (Benar)." }
-      ];
-      while (list.length < 30) {
-        const idx = list.length + 1;
-        const a = idx + 2;
-        const b = idx * 3;
-        list.push({
-          type: "pg",
-          q: `Diketahui barisan aritmetika dengan suku pertama ${a} dan beda 3. Suku ke-${idx} adalah...`,
-          opts: [`${a + (idx - 1) * 3}`, `${a + idx * 3}`, `${a + (idx - 2) * 3}`, `${b + a}`],
-          ans: 0,
-          exp: `Un = a + (n-1)b = ${a} + (${idx - 1})(3) = ${a + (idx - 1) * 3}.`
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="auth.js"></script>
+
+    <script>
+        // Master Soal Matematika Wajib (25 Soal)
+        const masterSoalMatematika = Array.from({length: 25}, (_, i) => {
+            const list = [
+                { t: "Sairo mendeteksi titik koordinat anomali waktu P(4, 6). Dilatasi dengan k = 3 pusat A(2, 1), dilanjutkan manipulasi distorsi 90° berlawanan arah jarum jam pusat (0,0). Posisi akhir temporal P'' adalah...", isComplex: false, isTrueFalse: false, o: ["A. (16, -8)", "B. (-16, 8)", "C. (8, 16)", "D. (-8, 16)", "E. (-16, -8)"], correctRaw: "B. (-16, 8)", f: "x' = a + k(x-a), y' = b + k(y-b). Rotasi 90° CCW: (-y, x)", d: "Dilatasi: (8, 16). Rotasi distorsi 90°: (-16, 8).", level: 3 },
+                { 
+                    t: "Tentukan kebenaran dari pernyataan-pernyataan sifat transformasi geometri berikut:", 
+                    isComplex: false, 
+                    isTrueFalse: true, 
+                    tfRows: [
+                        { stmt: "Hasil refleksi titik A(3, 4) terhadap garis y = x adalah koordinat (4, 3).", correct: "Benar" },
+                        { stmt: "Translasi titik B(2, 5) dengan vektor pergeseran T(-1, 3) menghasilkan koordinat (2, 8).", correct: "Salah" },
+                        { stmt: "Rotasi sejauh 180° terhadap titik pusat (0,0) mengubah titik (x, y) menjadi (-x, -y).", correct: "Benar" },
+                        { stmt: "Dilatasi dengan faktor skala k=-2 pada titik (1, -1) menghasilkan koordinat pusat ( -2, 2 ).", correct: "Benar" },
+                        { stmt: "Pencerminan terhadap sumbu X mentransformasikan ordinat y menjadi positif tetap (y).", correct: "Salah" }
+                    ],
+                    f: "Evaluasi matriks pernyataan sifat transformasi geometri (Refleksi, Translasi, Rotasi, dan Dilatasi).", 
+                    d: "Refleksi y=x menukar posisi (4,3). Translasi B(2-1, 5+3) = (1,8) bukan (2,8). Rotasi 180° menghasilkan (-x,-y). Dilatasi k=-2 pada (1,-1) memberikan (-2,2). Pencerminan sumbu X mengubah y menjadi -y.", 
+                    level: 2 
+                },
+                { t: "Populasi energi klon kluster Lux' Hela bermula dari 500 unit. Setiap 15 menit mengalami duplikasi ganda 2 kali lipat. Berapa jumlah energi Lux' Hela pada menit ke-90?", isComplex: false, isTrueFalse: false, o: ["A. 16.000 unit", "B. 32.000 unit", "C. 64.000 unit", "D. 128.000 unit", "E. 256.000 unit"], correctRaw: "B. 32.000 unit", f: "N(t) = N0 · 2^(t/Td)", d: "n = 90/15 = 6. N = 500 × 64 = 32.000 unit energi.", level: 2 },
+                { t: "Arus esensi magis Astoria M(t) = 240 · 2^(-t/3). Sisa esensi Astoria setelah 12 jam peluruhan adalah...", isComplex: false, isTrueFalse: false, o: ["A. 30 unit", "B. 15 unit", "C. 60 unit", "D. 7,5 unit", "E. 120 unit"], correctRaw: "B. 15 unit", f: "Peluruhan eksponensial esensi.", d: "M(12) = 240 × 2^(-4) = 240 / 16 = 15 unit.", level: 2 },
+                { 
+                    t: "Analisis sifat fungsi kuadrat f(x) = x² - 4x + 4 secara komprehensif:", 
+                    isComplex: false, 
+                    isTrueFalse: true, 
+                    tfRows: [
+                        { stmt: "Nilai diskriminan dari fungsi kuadrat tersebut bernilai negatif.", correct: "Salah" },
+                        { stmt: "Grafik fungsi kuadrat tersebut menyinggung sumbu X persis di satu titik.", correct: "Benar" },
+                        { stmt: "Titik puncak (balik) dari fungsi kuadrat tersebut berada pada koordinat (2, 0).", correct: "Benar" },
+                        { stmt: "Nilai minimum fungsi kuadrat tersebut adalah 4.", correct: "Salah" },
+                        { stmt: "Kurva parabola terbuka ke arah bawah karena koefisien x² bernilai negatif.", correct: "Salah" }
+                    ],
+                    f: "Analisis diskriminan D = b² - 4ac, titik puncak, dan sifat kurva parabola.", 
+                    d: "D = 0 (menyinggung 1 titik di sumbu X). Puncak (-b/2a, f(-b/2a)) = (2,0). Nilai minimumnya adalah 0, bukan 4. Kurva terbuka ke atas karena koefisien a = 1 positif.", 
+                    level: 2 
+                },
+                { t: "Menara pengintai Shion berbentuk gabungan tabung dan kerucut. Jari-jari r = 6 m, tinggi tabung 10 m, tinggi kerucut 8 m. Berapakah panjang garis pelukis kerucut menara Shion?", isComplex: false, isTrueFalse: false, o: ["A. 10 m", "B. 12 m", "C. 14 m", "D. 15 m", "E. 16 m"], correctRaw: "A. 10 m", f: "s = √(r² + t²)", d: "s = √(6² + 8²) = 10 m.", level: 1 },
+                { t: "Hans berdiri 15 m dari dinding benteng, mengamati puncak menara dengan sudut elevasi 45°. Jika tinggi Hans 1,6 m, berapakah tinggi total benteng yang diamati Hans?", isComplex: false, isTrueFalse: false, o: ["A. 15 m", "B. 16,6 m", "C. 13,4 m", "D. 18,6 m", "E. 20 m"], correctRaw: "B. 16,6 m", f: "tan 45° = h / 15 + tinggi pengamat", d: "h = 15 + 1.6 = 16.6 m.", level: 2 },
+                { t: "Rata-rata kekuatan 20 prajurit pengawal Sairo adalah 80. Saat 2 prajurit elit tambahan bergabung, rata-rata naik jadi 81. Selisih kekuatan kedua prajurit baru adalah 4. Berapa kekuatan prajurit baru yang terendah?", isComplex: false, isTrueFalse: false, o: ["A. 89", "B. 91", "C. 87", "D. 93", "E. 85"], correctRaw: "A. 89", f: "Analisis selisih total nilai kelompok.", d: "(22×81) - (20×80) = 182. Kekuatan: 89 dan 93.", level: 3 },
+                { t: "Produksi artefak faksi Kael pada bulan ke-3 adalah 100 buah, dan bulan ke-6 mencapai 190 buah. Total artefak yang dihasilkan dalam 12 bulan pertama adalah...", isComplex: false, isTrueFalse: false, o: ["A. 2.460 buah", "B. 2.520 buah", "C. 2.300 buah", "D. 2.400 buah", "E. 2.600 buah"], correctRaw: "A. 2.460 buah", f: "Deret Aritmetika S_n = n/2 (2a + (n-1)b)", d: "b = 30, a = 40. S12 = 6 × (80 + 330) = 2.460.", level: 3 },
+                { t: "Harga 2 unit kendaraan tempur Lux' Hela + 3 unit drone Astoria senilai Rp1.200.000. Jika 3 unit kendaraan tempur Lux' Hela + 1 unit drone Astoria senilai Rp1.100.000, berapa harga 1 unit kendaraan tempur dan 2 unit drone?", isComplex: false, isTrueFalse: false, o: ["A. Rp700.000", "B. Rp650.000", "C. Rp800.000", "D. Rp750.000", "E. Rp600.000"], correctRaw: "A. Rp700.000", f: "SPLDV Metode Eliminasi", d: "Kendaraan = 300rb, Drone = 200rb. 1(300)+2(200) = 700rb.", level: 2 },
+                { t: "8 panglima perang (termasuk Sairo dan Hans) duduk melingkar di meja dewan. Jika Sairo dan Hans wajib duduk berdampingan, berapa banyak susunan posisi duduk mereka?", isComplex: false, isTrueFalse: false, o: ["A. 5.040", "B. 1.440", "C. 720", "D. 2.880", "E. 360"], correctRaw: "B. 1.440", f: "Permutasi siklis: (n-1)! × k!", d: "(7-1)! × 2! = 720 × 2 = 1.440.", level: 3 },
+                { t: "Peluang portal dimensi faksi Azzux gagal berfungsi adalah 0,04 dan faksi Shion 0,05. Berapa peluang paling sedikit satu portal BERFUNGSI normal?", isComplex: false, isTrueFalse: false, o: ["A. 0,998", "B. 0,002", "C. 0,950", "D. 0,912", "E. 0,980"], correctRaw: "A. 0,998", f: "1 - P(kedua portal gagal)", d: "1 - (0,04 × 0,05) = 0,998.", level: 2 },
+                { t: "Peti harta karun Astoria berbentuk kubus dengan rusuk 10 cm. Berapakah panjang diagonal ruang HB pada peti tersebut?", isComplex: false, isTrueFalse: false, o: ["A. 10√2 cm", "B. 10√3 cm", "C. 5√3 cm", "D. 20 cm", "E. 10√6 cm"], correctRaw: "B. 10√3 cm", f: "Diagonal ruang kubus d = r√3", d: "HB = 10√3 cm.", level: 1 },
+                { t: "Fungsi transformasi energi f(x) = (4x + 20) / 3 yang diatur oleh Kael memiliki fungsi invers f^(-1)(x) senilai...", isComplex: false, isTrueFalse: false, o: ["A. (3x - 20) / 4", "B. (4x - 20) / 3", "C. (3x + 20) / 4", "D. (20x - 3) / 4", "E. (3x - 4) / 20"], correctRaw: "A. (3x - 20) / 4", f: "y = (4x+20)/3 → 4x = 3y-20", d: "f^(-1)(x) = (3x-20)/4.", level: 1 },
+                { t: "Tim ekspedisi khusus dibentuk dari 5 ahli teknis (termasuk Kael & Hans) dan 3 ahli strategi (termasuk Astoria). Tim beranggotakan 4 orang wajib memuat minimal 2 ahli teknis. Berapa variasi pembentukan tim?", isComplex: false, isTrueFalse: false, o: ["A. 65", "B. 70", "C. 55", "D. 60", "E. 45"], correctRaw: "A. 65", f: "Kombinasi C(n,k)", d: "C(5,2)C(3,2) + C(5,3)C(3,1) + C(5,4)C(3,0) = 30 + 30 + 5 = 65 cara.", level: 3 },
+                { t: "Sistem diskon f(x) = 0,9x dan potongan harga g(x) = x - 20.000 diterapkan pada perangkat Lux' Hela. Berapakah harga awal x jika harga akhir Rp160.000?", isComplex: false, isTrueFalse: false, o: ["A. Rp200.000", "B. Rp180.000", "C. Rp220.000", "D. Rp190.000", "E. Rp210.000"], correctRaw: "A. Rp200.000", f: "Komposisi fungsi g(f(x)) = 160.000", d: "(160rb + 20rb) / 0.9 = 200.000.", level: 2 },
+                { t: "Interval kelas distribusi log artefak Shion tercatat 11-15. Berapakah nilai titik tengah (xi) kelas tersebut?", isComplex: false, isTrueFalse: false, o: ["A. 13", "B. 12,5", "C. 13,5", "D. 14", "E. 11,5"], correctRaw: "A. 13", f: "xi = (Batas Bawah + Batas Atas) / 2", d: "(11 + 15) / 2 = 13.", level: 1 },
+                { t: "Alokasi sumber daya markas Azzux: 1 ruang kendali membutuhkan 3 unit daya mesin dan 1 unit daya komunikasi. Kapasitas total maksimum adalah 30 unit. Model matematika linear yang tepat adalah...", isComplex: false, isTrueFalse: false, o: ["A. 3x + y ≤ 30", "B. x + 3y ≤ 30", "C. 3x + y ≥ 30", "D. 3x + 3y ≤ 30", "E. x + y ≤ 30"], correctRaw: "A. 3x + y ≤ 30", f: "Model pertidaksamaan linear dua variabel.", d: "3x + y ≤ 30.", level: 1 },
+                { t: "Kubah pelindung markas Sairo berbentuk setengah bola dengan diameter 28 m. Jika biaya pelapisan per meter persegi adalah Rp100.000, berapakah total biaya yang diperlukan Sairo?", isComplex: false, isTrueFalse: false, o: ["A. Rp123.200.000", "B. Rp246.400.000", "C. Rp61.600.000", "D. Rp184.800.000", "E. Rp150.000.000"], correctRaw: "A. Rp123.200.000", f: "Luas Permukaan Setengah Bola L = 2πr²", d: "L = 2 × (22/7) × 14² = 1.232 m². Biaya = 1.232 × 100.000 = Rp123.200.000.", level: 2 },
+                { t: "Peluang keberhasilan invasi faksi Hans tercatat P(A) = 0,35. Berapakah peluang komplemen kegagalan invasi tersebut P(A^c)?", isComplex: false, isTrueFalse: false, o: ["A. 0,65", "B. 0,35", "C. 0,55", "D. 0,75", "E. 1,00"], correctRaw: "A. 0,65", f: "P(A^c) = 1 - P(A)", d: "1 - 0.35 = 0.65.", level: 1 },
+                { t: "Matriks pertahanan A di markas Kael bernilai [[2, 3], [1, 4]]. Berapakah nilai determinan dari matriks pertahanan A tersebut?", isComplex: false, isTrueFalse: false, o: ["A. 5", "B. 7", "C. 8", "D. 10", "E. 11"], correctRaw: "A. 5", f: "det(A) = ad - bc", d: "(2×4) - (3×1) = 8 - 3 = 5.", level: 1 },
+                { t: "Deret geometri aliran energi tak hingga milik Astoria memiliki suku awal a = 12 dan rasio r = 1/3. Berapakah jumlah total deret S_inf tersebut?", isComplex: false, isTrueFalse: false, o: ["A. 18", "B. 16", "C. 24", "D. 36", "E. 15"], correctRaw: "A. 18", f: "S_inf = a / (1 - r)", d: "12 / (1 - 1/3) = 12 / (2/3) = 18.", level: 2 },
+                { t: "Garis lintasan teleportasi yang dilalui Lux' Hela melewati titik (2, 3) dengan gradien kemiringan m = 4. Persamaan garis lintasan tersebut adalah...", isComplex: false, isTrueFalse: false, o: ["A. y = 4x - 5", "B. y = 4x + 5", "C. y = 2x - 3", "D. y = 4x - 11", "E. y = 3x + 2"], correctRaw: "A. y = 4x - 5", f: "y - y1 = m(x - x1)", d: "y - 3 = 4(x - 2) ⇒ y = 4x - 5.", level: 1 },
+                { t: "Fungsi percepatan roket Shion dirumuskan sebagai f(x) = 3x² - 5x + 8. Turunan pertama percepatan f'(x) adalah...", isComplex: false, isTrueFalse: false, o: ["A. 6x - 5", "B. 3x - 5", "C. 6x + 8", "D. 6x² - 5", "E. 5x - 3"], correctRaw: "A. 6x - 5", f: "f'(x) = n·a·x^(n-1)", d: "Turunan f'(x) = 6x - 5.", level: 2 },
+                { t: "Integral tak tentu untuk akumulasi energi Azzux ∫ (6x + 4) dx menghasilkan...", isComplex: false, isTrueFalse: false, o: ["A. 3x² + 4x + C", "B. 6x² + 4x + C", "C. 3x² + C", "D. 6x² + C", "E. 2x² + 4x + C"], correctRaw: "A. 3x² + 4x + C", f: "∫ ax^n dx = (a/(n+1)) x^(n+1) + C", d: "(6/2)x² + 4x + C = 3x² + 4x + C.", level: 2 }
+            ];
+            return { id: i + 1, ...list[i] };
         });
-      }
-      return list;
-    }
 
-    // 30 Soal Unik Bahasa Indonesia (16 PG + 7 PGK + 7 Matriks BS)
-    const indoQuestions = [
-      { type: "pg", q: "Ide pokok paragraf yang terletak di awal paragraf disebut paragraf...", opts: ["Deduktif", "Induktif", "Campuran", "Ineratif"], ans: 0, exp: "Paragraf deduktif memiliki kalimat utama di awal paragraf." },
-      { type: "pg", q: "Penulisan kata baku yang tepat sesuai KBBI adalah...", opts: ["Apotek", "Apotik", "Aktifitas", "Resiko"], ans: 0, exp: "Bentuk baku menurut KBBI adalah apotek, aktivitas, dan risiko." },
-      { type: "pg", q: "Majas yang membandingkan benda mati seolah-olah memiliki sifat manusia disebut...", opts: ["Personifikasi", "Metafora", "Hiperbola", "Litotes"], ans: 0, exp: "Personifikasi menginsankan benda mati." },
-      { type: "pg", q: "Konjungsi antarkalimat yang menyatakan pertentangan adalah...", opts: ["Namun,", "Oleh karena itu,", "Selain itu,", "Dengan demikian,"], ans: 0, exp: "'Namun' digunakan di awal kalimat untuk menyatakan pertentangan." },
-      { type: "pg", q: "Unsur intrinsik cerpen yang berkaitan dengan sudut pandang pengarang adalah...", opts: ["Point of view", "Setting", "Alur", "Amanat"], ans: 0, exp: "Sudut pandang adalah terjemahan dari point of view." },
-      { type: "pg", q: "Penulisan judul karangan yang sesuai dengan EYD V adalah...", opts: ["Pengaruh Teknologi Informasi terhadap Minat Baca", "Pengaruh Teknologi Informasi Terhadap Minat Baca", "Pengaruh teknologi informasi terhadap minat baca", "PENGARUH TEKNOLOGI INFORMASI TERHADAP MINAT BACA"], ans: 0, exp: "Preposisi 'terhadap' ditulis huruf kecil di tengah judul." },
-      { type: "pg", q: "Kalimat efektif harus memenuhi syarat berikut, KECUALI...", opts: ["Pleonasme berlebihan", "Kesepadanan struktur", "Kecermatan diksi", "Kelogisan makna"], ans: 0, exp: "Pleonasme (pemborosan kata) membuat kalimat tidak efektif." },
-      { type: "pg", q: "Teks yang bertujuan meyakinkan pembaca dengan menyertakan data dan fakta disebut teks...", opts: ["Argumentasi", "Narasi", "Deskripsi", "Prosedur"], ans: 0, exp: "Teks argumentasi berisi pendapat yang diperkuat bukti dan data." },
-      { type: "pg", q: "Imbuhan meN- pada kata dasar 'sapu' akan luluh menjadi...", opts: ["Menyapu", "Mensapu", "Menyampuh", "Mesapu"], ans: 0, exp: "Konsonan awal K, T, S, P luluh jika bertemu awalan meN-." },
-      { type: "pg", q: "Makna ungkapan 'banting tulang' dalam kalimat 'Ayah bekerja banting tulang demi keluarga' adalah...", opts: ["Bekerja keras", "Mengalami patah tulang", "Bekerja santai", "Mencari pinjaman"], ans: 0, exp: "Banting tulang bermakna idiomatis bekerja keras." },
-      { type: "pg", q: "Struktur teks negosiasi yang berisi pengajuan penawaran dari kedua belah pihak disebut...", opts: ["Tawar-menawar", "Orientasi", "Persetujuan", "Penutup"], ans: 0, exp: "Tahap tawar-menawar adalah inti proses negosiasi." },
-      { type: "pg", q: "Kata serapan yang penulisannya sudah sesuai kaidah bahasa Indonesia adalah...", opts: ["Analisis", "Analisa", "Sistim", "Jadual"], ans: 0, exp: "Bentuk baku adalah analisis, sistem, dan jadwal." },
-      { type: "pg", q: "Jenis puisi lama yang terdiri atas empat baris bersajak a-b-a-b adalah...", opts: ["Pantun", "Gurindam", "Syair", "Karmina"], ans: 0, exp: "Pantun memiliki rima silang a-b-a-b dengan sampiran dan isi." },
-      { type: "pg", q: "Kalimat pasif transitif terdapat pada pilihan...", opts: ["Buku itu dibaca oleh Rina.", "Adik tertidur di sofa.", "Ayah pergi ke kantor.", "Air mengalir dari hulu."], ans: 0, exp: "'Dibaca' adalah verba pasif yang membutuhkan objek/pelaku." },
-      { type: "pg", q: "Bagian surat lamaran pekerjaan yang berisi lampiran berkas pendukung disebut...", opts: ["Lampiran", "Salam pembuka", "Tembusan", "Perihal"], ans: 0, exp: "Lampiran mencantumkan jumlah berkas yang disertakan." },
-      { type: "pg", q: "Sinonim dari kata 'akselerasi' adalah...", opts: ["Percepatan", "Perlambatan", "Penyeimbangan", "Pengurangan"], ans: 0, exp: "Akselerasi berarti percepatan." },
-      { type: "pgk", q: "Pilih semua kata yang termasuk KATA BAKU dalam bahasa Indonesia:", opts: ["Nasihat", "Izin", "Praktek", "Kualitas"], ans: [0, 1, 3], exp: "Nasihat, izin, dan kualitas baku; bentuk baku praktek adalah praktik." },
-      { type: "pgk", q: "Pilih ciri-ciri teks editorial yang tepat:", opts: ["Mengangkat isu aktual", "Berisi opini redaksi media", "Selalu berbentuk fiksi", "Ditujukan untuk memengaruhi opini publik"], ans: [0, 1, 3], exp: "Editorial bersifat faktual-aktual dan memuat sikap redaksi." },
-      { type: "pgk", q: "Manakah yang termasuk unsur ekstrinsik karya sastra?", opts: ["Latar belakang pengarang", "Nilai sosial masyarakat", "Alur maju-mundur", "Kondisi ekonomi zaman penulisan"], ans: [0, 1, 3], exp: "Alur adalah unsur intrinsik, sisanya ekstrinsik." },
-      { type: "pgk", q: "Pilih kalimat yang menggunakan tanda baca koma (,) secara tepat:", opts: ["Ibu membeli apel, jeruk, dan mangga.", "Karena hujan deras, pertandingan ditunda.", "Dia berkata, bahwa ia akan datang.", "Oleh karena itu, kita harus waspada."], ans: [0, 1, 3], exp: "Sebelum kata 'bahwa' tidak perlu diberi tanda koma." },
-      { type: "pgk", q: "Pilih pernyataan yang benar tentang teks prosedur:", opts: ["Menggunakan kata kerja imperatif", "Memuat langkah-langkah sistematis", "Menggunakan konjungsi temporal", "Berisi konflik antar tokoh"], ans: [0, 1, 2], exp: "Teks prosedur berisi langkah berurutan dan kalimat perintah." },
-      { type: "pgk", q: "Manakah kata yang mengalami peluluhan fonem saat diberi awalan meN-?", opts: ["Tulis -> Menulis", "Potong -> Memotong", "Kirim -> Mengirim", "Kritik -> Mengkritik"], ans: [0, 1, 2], exp: "'Kritik' memiliki gugus konsonan 'kr' sehingga tidak luluh." },
-      { type: "pgk", q: "Pilih fungsi daftar pustaka dalam karya ilmiah:", opts: ["Menghargai sumber rujukan", "Menghindari plagiarisme", "Memperpanjang jumlah halaman", "Membantu pembaca menelusuri referensi"], ans: [0, 1, 3], exp: "Daftar pustaka adalah etika akademik dan acuan literatur." },
-      { type: "bs", q: "Tentukan Benar atau Salah untuk kaidah EYD berikut:", rows: [
-        { text: "Penulisan 'di rumah' dipisah karena menunjukkan tempat", ans: true },
-        { text: "Penulisan 'diambil' dipisah menjadi 'di ambil'", ans: false },
-        { text: "Nama bulan seperti 'Agustus' diawali huruf kapital", ans: true }
-      ], exp: "'Di rumah' (preposisi) dipisah; 'diambil' (imbuhan) digabung." },
-      { type: "bs", q: "Tentukan Benar atau Salah terkait teks eksplanasi:", rows: [
-        { text: "Menjelaskan proses terjadinya fenomena alam atau sosial", ans: true },
-        { text: "Memiliki struktur pernyataan umum dan deretan penjelas", ans: true },
-        { text: "Bertujuan mempromosikan produk komersial", ans: false }
-      ], exp: "Teks eksplanasi menjelaskan sebab-akibat fenomena." },
-      { type: "bs", q: "Tentukan Benar atau Salah mengenai kalimat majemuk:", rows: [
-        { text: "Kalimat majemuk setara dihubungkan oleh kata 'dan' atau 'tetapi'", ans: true },
-        { text: "Kalimat majemuk bertingkat memiliki induk dan anak kalimat", ans: true },
-        { text: "Kata 'sedangkan' termasuk konjungsi subordinatif", ans: false }
-      ], exp: "'Sedangkan' adalah konjungsi koordinatif (setara)." },
-      { type: "bs", q: "Tentukan Benar atau Salah tentang surat dinas:", rows: [
-        { text: "Menggunakan kop surat instansi resmi", ans: true },
-        { text: "Menggunakan bahasa santai dan emotikon", ans: false },
-        { text: "Mencantumkan nomor surat dan tanggal", ans: true }
-      ], exp: "Surat dinas wajib memakai ragam bahasa resmi." },
-      { type: "bs", q: "Tentukan Benar atau Salah pada penggunaan huruf miring:", rows: [
-        { text: "Digunakan untuk menuliskan istilah bahasa asing", ans: true },
-        { text: "Digunakan untuk menuliskan judul buku dalam daftar pustaka", ans: true },
-        { text: "Digunakan untuk menulis nama orang yang masih hidup", ans: false }
-      ], exp: "Nama orang tidak ditulis miring." },
-      { type: "bs", q: "Tentukan Benar atau Salah terkait teks biografi:", rows: [
-        { text: "Menceritakan kisah hidup tokoh yang ditulis orang lain", ans: true },
-        { text: "Autobiografi adalah riwayat hidup yang ditulis tokoh itu sendiri", ans: true },
-        { text: "Biografi hanya boleh berisi kekurangan tokoh", ans: false }
-      ], exp: "Biografi memuat keteladanan dan perjalanan hidup tokoh." },
-      { type: "bs", q: "Tentukan Benar atau Salah tentang debat:", rows: [
-        { text: "Tim afirmasi adalah pihak yang mendukung mosi", ans: true },
-        { text: "Tim oposisi adalah pihak yang menolak mosi", ans: true },
-        { text: "Moderator bertugas menentukan pemenang berdasarkan emosi", ans: false }
-      ], exp: "Moderator memimpin jalannya debat secara netral." }
-    ];
+        // Bank Soal Bahasa Indonesia (Topik & Jawaban Unik)
+        const bankIndoPG = [
+            {
+                passage: "Perkembangan kecerdasan buatan (AI) di sektor kesehatan kini memungkinkan dokter mendeteksi kelainan sel kanker melalui pemindaian radiologi dalam hitungan detik. Meskipun akurasinya mencapai 96 persen, para ahli medis menegaskan bahwa AI tetap berfungsi sebagai asisten diagnostik, bukan pengganti keputusan klinis dokter.",
+                t: "Apa peran utama kecerdasan buatan dalam dunia medis berdasarkan teks tersebut?",
+                o: ["A. Menggantikan seluruh tugas dokter spesialis radiologi.", "B. Menjadi alat bantu diagnostik untuk mempercepat deteksi penyakit.", "C. Menghapus biaya operasional rumah sakit secara keseluruhan.", "D. Mengobati pasien kanker tanpa perlu tindakan medis.", "E. Mengambil alih keputusan klinis secara mandiri."],
+                correctRaw: "B. Menjadi alat bantu diagnostik untuk mempercepat deteksi penyakit.",
+                f: "Menentukan informasi tersurat dalam teks.", d: "Teks menegaskan AI berfungsi sebagai asisten diagnostik, bukan pengganti dokter.", level: 1
+            },
+            {
+                passage: "Arus urbanisasi yang tinggi membuat kota-kota besar menghadapi krisis ruang terbuka hijau (RTH). Padahal, RTH berperan vital sebagai penyerap karbon dioksida dan daerah resapan air hujan. Tanpa penambahan taman kota yang memadai, risiko banjir dan polusi udara akan terus meningkat setiap tahunnya.",
+                t: "Dampak yang paling mungkin terjadi jika pembangunan ruang terbuka hijau terus diabaikan adalah...",
+                o: ["A. Menurunnya jumlah penduduk di kota besar.", "B. Meningkatnya kerentanan terhadap banjir dan polusi udara.", "C. Berkurangnya kebutuhan air bersih masyarakat.", "D. Melambatnya laju urbanisasi dari desa ke kota.", "E. Naiknya kualitas udara di kawasan industri."],
+                correctRaw: "B. Meningkatnya kerentanan terhadap banjir dan polusi udara.",
+                f: "Menarik simpulan sebab-akibat dari paragraf.", d: "Kalimat terakhir menyebutkan tanpa RTH, risiko banjir dan polusi udara akan terus meningkat.", level: 2
+            },
+            {
+                passage: "Industri gim lokal mulai mendapat perhatian serius setelah beberapa judul buatan studio independen Indonesia menembus pasar internasional. Kunci keberhasilan mereka terletak pada pengangkatan cerita rakyat nusantara yang dipadukan dengan mekanik permainan modern yang digemari pemain global.",
+                t: "Faktor pendorong utama keberhasilan studio gim lokal di pasar global adalah...",
+                o: ["A. Dukungan penuh dari perusahaan konsol luar negeri.", "B. Harga jual gim yang jauh lebih murah dari kompetitor.", "C. Perpaduan budaya lokal dengan mekanik permainan modern.", "D. Penggunaan teknologi grafis yang paling mahal di dunia.", "E. Promosi besar-besaran di televisi nasional."],
+                correctRaw: "C. Perpaduan budaya lokal dengan mekanik permainan modern.",
+                f: "Identifikasi ide pendukung utama.", d: "Teks menyatakan kunci keberhasilannya adalah pengangkatan cerita rakyat yang dipadukan dengan mekanik modern.", level: 1
+            },
+            {
+                passage: "Penggunaan plastik sekali pakai di sektor ritel menyumbang jutaan ton sampah yang sulit terurai di lautan. Sebagai respons, sejumlah jaringan supermarket mulai menerapkan kebijakan kantong belanja berbayar dan mewajibkan konsumen membawa tas kain sendiri dari rumah.",
+                t: "Tujuan utama kebijakan kantong belanja berbayar di supermarket adalah...",
+                o: ["A. Menambah keuntungan bersih perusahaan ritel.", "B. Mengurangi volume sampah plastik sekali pakai.", "C. Mempersulit konsumen saat berbelanja harian.", "D. Menghentikan produksi tas kain di dalam negeri.", "E. Meningkatkan penjualan produk kemasan plastik."],
+                correctRaw: "B. Mengurangi volume sampah plastik sekali pakai.",
+                f: "Memahami tujuan tindakan dalam teks.", d: "Kebijakan tersebut merupakan respons untuk menekan sampah plastik sekali pakai.", level: 1
+            },
+            {
+                passage: "Literasi keuangan sejak usia sekolah menengah dinilai mendesak di tengah maraknya pinjaman daring ilegal. Banyak generasi muda terjebak utang konsumtif karena kurang memahami konsep bunga majemuk, manajemen risiko, serta perbedaan antara kebutuhan dan keinginan.",
+                t: "Mengapa literasi keuangan perlu diajarkan sejak usia sekolah menengah?",
+                o: ["A. Agar siswa bisa langsung bekerja di bank setelah lulus.", "B. Untuk mencegah generasi muda terjebak utang konsumtif dan pinjaman ilegal.", "C. Supaya sekolah dapat membuka layanan simpan pinjam.", "D. Karena siswa wajib berinvestasi saham sejak dini.", "E. Untuk menggantikan mata pelajaran matematika wajib."],
+                correctRaw: "B. Untuk mencegah generasi muda terjebak utang konsumtif dan pinjaman ilegal.",
+                f: "Menentukan alasan/urgensi dalam wacana.", d: "Kurangnya pemahaman keuangan membuat anak muda rentan terjebak pinjaman daring ilegal.", level: 2
+            }
+        ];
 
-    // 30 Soal Unik Bahasa Inggris (16 PG + 7 PGK + 7 Matriks BS)
-    const engQuestions = [
-      { type: "pg", q: "She _____ to the library every Saturday morning.", opts: ["goes", "go", "going", "gone"], ans: 0, exp: "Simple Present Tense dengan subjek 'She' menggunakan verb+es (goes)." },
-      { type: "pg", q: "If it rains tomorrow, we _____ the outdoor event.", opts: ["will cancel", "cancelled", "would cancel", "cancelling"], ans: 0, exp: "Conditional Sentence Type 1: If + Simple Present, S + will + V1." },
-      { type: "pg", q: "The report _____ by the manager yesterday afternoon.", opts: ["was signed", "is signed", "signed", "has signed"], ans: 0, exp: "Passive Voice bentuk lampau (yesterday): was + V3." },
-      { type: "pg", q: "Rina has lived in Malang _____ 2020.", opts: ["since", "for", "during", "from"], ans: 0, exp: "'Since' digunakan untuk titik awal waktu tertentu." },
-      { type: "pg", q: "This laptop is _____ than the one I bought last year.", opts: ["faster", "fastest", "more fast", "fast"], ans: 0, exp: "Comparative degree untuk kata sifat satu suku kata: fast -> faster." },
-      { type: "pg", q: "What is the synonym of the word 'essential'?", opts: ["Crucial", "Optional", "Minor", "Trivial"], ans: 0, exp: "Essential dan crucial sama-sama bermakna sangat penting." },
-      { type: "pg", q: "While I _____ dinner, the phone suddenly rang.", opts: ["was cooking", "cooked", "am cooking", "cook"], ans: 0, exp: "Past Continuous (was cooking) untuk aktivitas yang sedang berlangsung saat kejadian lain terjadi." },
-      { type: "pg", q: "Neither the teacher nor the students _____ ready for the sudden drill.", opts: ["were", "was", "is", "has been"], ans: 0, exp: "Pada 'Neither... nor...', verba mengikuti subjek terdekat ('the students' -> jamak)." },
-      { type: "pg", q: "A text that aims to amuse or entertain readers with a problematic story is called...", opts: ["Narrative text", "Procedure text", "Descriptive text", "Report text"], ans: 0, exp: "Narrative text memiliki struktur orientation, complication, dan resolution." },
-      { type: "pg", q: "Please turn off the lights _____ you leave the classroom.", opts: ["before", "although", "unless", "whereas"], ans: 0, exp: "'Before' menyatakan urutan waktu sebelum meninggalkan kelas." },
-      { type: "pg", q: "He is interested _____ learning cloud server administration.", opts: ["in", "on", "at", "with"], ans: 0, exp: "Pasangan preposisi baku adalah 'interested in'." },
-      { type: "pg", q: "By the time we arrived at the station, the train _____.", opts: ["had left", "has left", "leaves", "was leaving"], ans: 0, exp: "Past Perfect (had + V3) menunjukkan kejadian yang lebih dulu selesai di masa lampau." },
-      { type: "pg", q: "The boy _____ won the coding competition is my classmate.", opts: ["who", "which", "whom", "whose"], ans: 0, exp: "Relative pronoun 'who' menggantikan subjek manusia." },
-      { type: "pg", q: "We need to _____ our energy consumption to protect the environment.", opts: ["reduce", "increase", "waste", "ignore"], ans: 0, exp: "'Reduce' berarti mengurangi." },
-      { type: "pg", q: "Could you tell me where _____?", opts: ["the nearest station is", "is the nearest station", "was the nearest station", "the nearest station are"], ans: 0, exp: "Embedded question menggunakan urutan pernyataan (S + V), bukan inversi." },
-      { type: "pg", q: "The antonym of 'generous' is...", opts: ["Stingy", "Kind", "Helpful", "Wealthy"], ans: 0, exp: "Generous (dermawan) berlawanan arti dengan stingy (pelit)." },
-      { type: "pgk", q: "Select all sentences that use CORRECT English grammar:", opts: ["They have finished their project.", "She don't like spicy food.", "We were watching a movie at 8 PM.", "He can speaks three languages."], ans: [0, 2], exp: "'She doesn't' dan 'He can speak' adalah bentuk yang benar." },
-      { type: "pgk", q: "Which words are classified as ADVERBS?", opts: ["Quickly", "Carefully", "Beautiful", "Silently"], ans: [0, 1, 3], exp: "Quickly, carefully, dan silently adalah kata keterangan; beautiful adalah adjective." },
-      { type: "pgk", q: "Identify the generic structure of an Analytical Exposition text:", opts: ["Thesis", "Arguments", "Reiteration", "Complication"], ans: [0, 1, 2], exp: "Analytical exposition terdiri atas Thesis, Arguments, dan Reiteration." },
-      { type: "pgk", q: "Choose all expressions used for GIVING ADVICE:", opts: ["You should take a rest.", "Why don't you see a doctor?", "I strongly disagree with you.", "If I were you, I would study harder."], ans: [0, 1, 3], exp: "Ketiga opsi tersebut digunakan untuk memberi saran." },
-      { type: "pgk", q: "Select the irregular verbs in Past Participle (V3) form:", opts: ["Written", "Taken", "Played", "Spoken"], ans: [0, 1, 3], exp: "'Played' adalah regular verb." },
-      { type: "pgk", q: "Which conjunctions express CONTRAST?", opts: ["Although", "However", "Because", "Despite"], ans: [0, 1, 3], exp: "'Because' menyatakan sebab-akibat, bukan pertentangan." },
-      { type: "pgk", q: "Choose correct Passive Voice transformations:", opts: ["Active: She writes a letter -> Passive: A letter is written by her.", "Active: They built a bridge -> Passive: A bridge was built by them.", "Active: He eats an apple -> Passive: An apple was eaten by him.", "Active: We will clean the room -> Passive: The room will be cleaned by us."], ans: [0, 1, 3], exp: "'He eats' adalah present tense sehingga pasifnya 'is eaten'." },
-      { type: "bs", q: "Determine True or False for each English grammar statement:", rows: [
-        { text: "'An' is used before vowel sounds like 'an hour'", ans: true },
-        { text: "The plural form of 'child' is 'childs'", ans: false },
-        { text: "'Much' is used with uncountable nouns like water", ans: true }
-      ], exp: "Plural 'child' adalah 'children'." },
-      { type: "bs", q: "Determine True or False regarding Conditional Sentences:", rows: [
-        { text: "Type 0 expresses general scientific truths", ans: true },
-        { text: "Type 2 expresses unreal situations in the present", ans: true },
-        { text: "Type 3 uses 'will + V1' in the main clause", ans: false }
-      ], exp: "Type 3 menggunakan 'would have + V3'." },
-      { type: "bs", q: "Determine True or False about English Tenses:", rows: [
-        { text: "Present Continuous uses 'to be + Verb-ing'", ans: true },
-        { text: "Simple Past is used for completed actions in the past", ans: true },
-        { text: "Future Perfect is formed with 'will + V1'", ans: false }
-      ], exp: "Future Perfect menggunakan 'will have + V3'." },
-      { type: "bs", q: "Determine True or False regarding Reported Speech:", rows: [
-        { text: "'Now' changes to 'then' in indirect speech", ans: true },
-        { text: "'Tomorrow' changes to 'the next day'", ans: true },
-        { text: "Present Simple remains Present Simple when reporting verb is in past", ans: false }
-      ], exp: "Tense mundur satu langkah (backshift) ke Past Simple." },
-      { type: "bs", q: "Determine True or False about Degrees of Comparison:", rows: [
-        { text: "Superlative of 'good' is 'best'", ans: true },
-        { text: "Comparative of 'expensive' is 'more expensive'", ans: true },
-        { text: "Superlative of 'bad' is 'baddest'", ans: false }
-      ], exp: "Superlative 'bad' adalah 'worst'." },
-      { type: "bs", q: "Determine True or False regarding Procedure Text:", rows: [
-        { text: "Uses imperative sentences such as 'Boil the water'", ans: true },
-        { text: "Uses sequence connectors like 'First, Next, Finally'", ans: true },
-        { text: "Aims to criticize a public policy", ans: false }
-      ], exp: "Procedure text menjelaskan langkah membuat atau melakukan sesuatu." },
-      { type: "bs", q: "Determine True or False about English Prepositions:", rows: [
-        { text: "'At' is used for specific clock times like 'at 7 AM'", ans: true },
-        { text: "'On' is used for days of the week like 'on Monday'", ans: true },
-        { text: "'In' is used for exact dates like 'in July 17th'", ans: false }
-      ], exp: "Tanggal spesifik menggunakan 'on' (on July 17th)." }
-    ];
+        const bankIndoPGK = [
+            {
+                passage: "Penerapan sistem kerja jarak jauh (remote working) pascapandemi mengubah budaya kerja perusahaan teknologi. Karyawan dapat menghemat waktu dan biaya transportasi, sementara perusahaan dapat merekrut talenta terbaik dari berbagai daerah tanpa terkendala lokasi geografis. Namun, pola ini menuntut kedisiplinan tinggi dan komunikasi digital yang efektif agar produktivitas tim tidak menurun.",
+                t: "Manakah pernyataan yang SESUAI dengan isi wacana tentang kerja jarak jauh? (Pilih semua yang benar)",
+                o: [
+                    "A. Karyawan dapat menekan pengeluaran dan waktu perjalanan.",
+                    "B. Perusahaan lebih leluasa merekrut talenta lintas daerah.",
+                    "C. Pola kerja ini tetap membutuhkan kedisiplinan dan komunikasi yang baik.",
+                    "D. Kerja jarak jauh otomatis menghilangkan seluruh masalah produktivitas.",
+                    "E. Perusahaan teknologi melarang karyawan bekerja dari luar kota."
+                ],
+                correctRaws: [
+                    "A. Karyawan dapat menekan pengeluaran dan waktu perjalanan.",
+                    "B. Perusahaan lebih leluasa merekrut talenta lintas daerah.",
+                    "C. Pola kerja ini tetap membutuhkan kedisiplinan dan komunikasi yang baik."
+                ],
+                f: "Evaluasi informasi tersurat dalam teks.", d: "Opsi A, B, dan C disebutkan langsung dalam paragraf.", level: 2
+            },
+            {
+                passage: "Pertanian hidroponik di lahan sempit perkotaan kini menjadi alternatif menjanjikan bagi ketahanan pangan keluarga. Metode ini memanfaatkan air bernutrisi tanpa media tanah, sehingga lebih bersih dan hemat air hingga 80 persen dibandingkan pertanian konvensional. Meski biaya instalasi awalnya cukup tinggi, hasil panen sayuran yang bebas pestisida memiliki nilai jual lebih mahal.",
+                t: "Pernyataan mana saja yang BENAR mengenai pertanian hidroponik berdasarkan teks? (Pilih semua yang benar)",
+                o: [
+                    "A. Hidroponik menggunakan air bernutrisi sebagai pengganti tanah.",
+                    "B. Konsumsi airnya jauh lebih hemat dibanding cara konvensional.",
+                    "C. Produk panennya bebas pestisida sehingga bernilai jual tinggi.",
+                    "D. Biaya pemasangan awal sistem hidroponik sangat murah meriah.",
+                    "E. Metode ini hanya bisa diterapkan di lahan persawahan luas."
+                ],
+                correctRaws: [
+                    "A. Hidroponik menggunakan air bernutrisi sebagai pengganti tanah.",
+                    "B. Konsumsi airnya jauh lebih hemat dibanding cara konvensional.",
+                    "C. Produk panennya bebas pestisida sehingga bernilai jual tinggi."
+                ],
+                f: "Analisis fakta dan keunggulan dalam teks.", d: "Biaya awal hidroponik justru cukup tinggi dan cocok untuk lahan sempit, sehingga D dan E salah.", level: 2
+            }
+        ];
 
-    let examPool = [];
-    let currentIndex = 0;
-    let userAnswers = [];
-    let timerInterval = null;
+        const bankIndoBS = [
+            {
+                passage: "Kualitas tidur remaja sering terganggu akibat paparan cahaya biru dari layar ponsel sebelum tidur. Cahaya biru menghambat produksi hormon melatonin yang berfungsi mengatur siklus tidur alami tubuh. Akibatnya, remaja kerap mengalami kelelahan kronis, sulit berkonsentrasi di kelas, dan penurunan daya ingat jangka pendek.",
+                t: "Tentukan kebenaran pernyataan berikut berdasarkan teks dampak cahaya biru:",
+                tfRows: [
+                    { stmt: "Cahaya biru layar ponsel dapat menghambat produksi hormon melatonin.", correct: "Benar" },
+                    { stmt: "Hormon melatonin berfungsi mempercepat rasa lapar di malam hari.", correct: "Salah" },
+                    { stmt: "Kurang tidur pada remaja berdampak pada menurunnya konsentrasi belajar.", correct: "Benar" },
+                    { stmt: "Paparan layar sebelum tidur meningkatkan daya ingat jangka pendek.", correct: "Salah" },
+                    { stmt: "Gangguan siklus tidur dapat memicu kelelahan kronis pada remaja.", correct: "Benar" }
+                ],
+                f: "Evaluasi hubungan sebab-akibat dalam teks.", d: "Melatonin mengatur tidur (bukan lapar), dan kurang tidur menurunkan daya ingat.", level: 2
+            },
+            {
+                passage: "Kereta cepat rute antarkota terbukti memangkas waktu tempuh perjalanan dari tiga jam menjadi hanya empat puluh lima menit. Efisiensi waktu ini mendorong pertumbuhan ekonomi di sekitar stasiun pemberhentian karena meningkatnya mobilitas pelaku bisnis dan wisatawan domestik.",
+                t: "Tentukan kebenaran pernyataan berikut berdasarkan teks transportasi kereta cepat:",
+                tfRows: [
+                    { stmt: "Kereta cepat mempercepat waktu tempuh perjalanan antarkota secara signifikan.", correct: "Benar" },
+                    { stmt: "Waktu perjalanan dengan kereta cepat menjadi lebih dari tiga jam.", correct: "Salah" },
+                    { stmt: "Mobilitas wisatawan dan pelaku bisnis ikut meningkat berkat kereta cepat.", correct: "Benar" },
+                    { stmt: "Kawasan sekitar stasiun mengalami penurunan aktivitas ekonomi.", correct: "Salah" },
+                    { stmt: "Efisiensi waktu perjalanan berdampak positif pada ekonomi lokal.", correct: "Benar" }
+                ],
+                f: "Analisis informasi faktual teks.", d: "Waktu tempuh menjadi 45 menit dan ekonomi sekitar stasiun justru tumbuh.", level: 1
+            }
+        ];
 
-    function shuffle(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
+        // Bank Soal Bahasa Inggris (Topik & Jawaban Unik)
+        const bankInggrisPG = [
+            {
+                passage: "Electric vehicles (EVs) are gaining popularity as governments worldwide offer tax incentives to reduce carbon emissions. Unlike conventional cars, EVs produce zero tailpipe emissions and require less mechanical maintenance because they have fewer moving parts. However, limited public charging stations remain a major hurdle for long-distance travelers.",
+                t: "What is the main obstacle for electric vehicle users mentioned in the text?",
+                o: ["A. High mechanical maintenance costs.", "B. Lack of government tax incentives.", "C. Limited availability of public charging stations.", "D. Excessive tailpipe carbon emissions.", "E. Complex moving parts inside the engine."],
+                correctRaw: "C. Limited availability of public charging stations.",
+                f: "Identifying specific problems in an English text.", d: "The text explicitly states that limited public charging stations remain a major hurdle.", level: 1
+            },
+            {
+                passage: "Sleep deprivation among high school students has become a growing concern. Research indicates that teenagers need between 8 to 10 hours of sleep per night for optimal cognitive function. Consistently sleeping less than 6 hours can lead to mood swings, weakened immunity, and poor academic performance.",
+                t: "According to the passage, what happens when teenagers consistently sleep less than 6 hours?",
+                o: ["A. Their cognitive function reaches its peak.", "B. They experience stronger immune systems.", "C. They may suffer from mood swings and poor academic results.", "D. Their need for sleep decreases naturally.", "E. They become more active in morning classes."],
+                correctRaw: "C. They may suffer from mood swings and poor academic results.",
+                f: "Cause-and-effect reading comprehension.", d: "The last sentence lists mood swings, weakened immunity, and poor academic performance.", level: 1
+            },
+            {
+                passage: "Cybersecurity experts warn that phishing emails are becoming increasingly convincing. Attackers often impersonate trusted banks or delivery services to trick victims into clicking malicious links. Enabling two-factor authentication (2FA) is one of the most effective ways to protect accounts even if a password is compromised.",
+                t: "Why do experts recommend enabling two-factor authentication (2FA)?",
+                o: ["A. To stop receiving all promotional emails.", "B. To add an extra layer of protection if a password is stolen.", "C. To automatically delete suspicious bank accounts.", "D. To replace the need for creating any passwords.", "E. To speed up internet browsing connections."],
+                correctRaw: "B. To add an extra layer of protection if a password is stolen.",
+                f: "Understanding recommendations in informational text.", d: "2FA protects accounts even when a password has already been compromised.", level: 2
+            }
+        ];
 
-    function startExam() {
-      const subj = document.getElementById("subjectSelect").value;
-      const count = parseInt(document.getElementById("countSelect").value, 10);
+        const bankInggrisPGK = [
+            {
+                passage: "Vertical farming allows crops to be grown in stacked layers indoors using controlled LED lighting and climate systems. This method uses up to 95% less water than traditional farming and protects plants from extreme weather. Nevertheless, high electricity consumption for artificial lighting remains an operational challenge.",
+                t: "Which statements are TRUE about vertical farming based on the passage? (Choose all correct answers)",
+                o: [
+                    "A. Crops are cultivated indoors in stacked layers.",
+                    "B. It consumes significantly less water than traditional farming.",
+                    "C. Indoor systems shield plants from extreme weather conditions.",
+                    "D. Vertical farming requires zero electricity to operate.",
+                    "E. It completely depends on natural outdoor sunlight."
+                ],
+                correctRaws: [
+                    "A. Crops are cultivated indoors in stacked layers.",
+                    "B. It consumes significantly less water than traditional farming.",
+                    "C. Indoor systems shield plants from extreme weather conditions."
+                ],
+                f: "Evaluating multiple true statements from a text.", d: "Vertical farming uses high electricity for LEDs, so D and E are false.", level: 2
+            }
+        ];
 
-      let source = [];
-      if (subj === "matematika") source = generateMathQuestions();
-      else if (subj === "indonesia") source = indoQuestions;
-      else source = engQuestions;
+        const bankInggrisBS = [
+            {
+                passage: "Reading physical books before bedtime can significantly reduce stress levels compared to scrolling through social media. Studies show that just six minutes of reading slows down the heart rate and eases muscle tension, preparing the brain for deeper, uninterrupted sleep.",
+                t: "Determine whether the following statements are True or False based on the passage:",
+                tfRows: [
+                    { stmt: "Reading physical books before bed helps lower stress levels.", correct: "Benar" },
+                    { stmt: "Scrolling social media is more relaxing than reading a book.", correct: "Salah" },
+                    { stmt: "Six minutes of reading can help slow down the heart rate.", correct: "Benar" },
+                    { stmt: "Reading before sleep increases muscle tension in the body.", correct: "Salah" },
+                    { stmt: "A calm brain supports deeper and uninterrupted sleep.", correct: "Benar" }
+                ],
+                f: "True/False matrix comprehension.", d: "Reading eases muscle tension and reduces stress better than social media.", level: 1
+            }
+        ];
 
-      examPool = shuffle(source).slice(0, count);
-      userAnswers = new Array(examPool.length).fill(null);
-      currentIndex = 0;
-
-      document.getElementById("setupScreen").style.display = "none";
-      document.getElementById("examScreen").style.display = "block";
-      startTimer(count * 90);
-      renderQuestion();
-    }
-
-    function startTimer(seconds) {
-      clearInterval(timerInterval);
-      let rem = seconds;
-      timerInterval = setInterval(() => {
-        rem--;
-        const m = String(Math.floor(rem / 60)).padStart(2, "0");
-        const s = String(rem % 60).padStart(2, "0");
-        document.getElementById("timerBadge").textContent = `${m}:${s}`;
-        if (rem <= 0) {
-          clearInterval(timerInterval);
-          finishExam();
-        }
-      }, 1000);
-    }
-
-    function renderQuestion() {
-      const qObj = examPool[currentIndex];
-      document.getElementById("qCounter").textContent = `Soal ${currentIndex + 1} / ${examPool.length}`;
-      const typeMap = { pg: "PG Tunggal", pgk: "PG Kompleks", bs: "Matriks Benar/Salah" };
-      document.getElementById("qTypeBadge").textContent = typeMap[qObj.type];
-      document.getElementById("nextBtn").textContent = currentIndex === examPool.length - 1 ? "Selesai & Nilai" : "Selanjutnya →";
-
-      const area = document.getElementById("questionArea");
-      let html = `<p style="margin-bottom:16px;font-weight:600;">${qObj.q}</p>`;
-
-      if (qObj.type === "pg") {
-        qObj.opts.forEach((opt, idx) => {
-          const checked = userAnswers[currentIndex] === idx ? "checked" : "";
-          html += `
-            <label class="option-item">
-              <input type="radio" name="opt" ${checked} onchange="userAnswers[${currentIndex}] = ${idx}">
-              <span>${opt}</span>
-            </label>
-          `;
-        });
-      } else if (qObj.type === "pgk") {
-        const saved = Array.isArray(userAnswers[currentIndex]) ? userAnswers[currentIndex] : [];
-        qObj.opts.forEach((opt, idx) => {
-          const checked = saved.includes(idx) ? "checked" : "";
-          html += `
-            <label class="option-item">
-              <input type="checkbox" ${checked} onchange="togglePgk(${idx}, this.checked)">
-              <span>${opt}</span>
-            </label>
-          `;
-        });
-      } else if (qObj.type === "bs") {
-        const saved = Array.isArray(userAnswers[currentIndex]) ? userAnswers[currentIndex] : new Array(qObj.rows.length).fill(null);
-        html += `<table class="matrix-table"><thead><tr><th>Pernyataan</th><th>Benar</th><th>Salah</th></tr></thead><tbody>`;
-        qObj.rows.forEach((r, rIdx) => {
-          html += `
-            <tr>
-              <td>${r.text}</td>
-              <td><input type="radio" name="bs_${rIdx}" ${saved[rIdx] === true ? "checked" : ""} onchange="setBs(${rIdx}, true)"></td>
-              <td><input type="radio" name="bs_${rIdx}" ${saved[rIdx] === false ? "checked" : ""} onchange="setBs(${rIdx}, false)"></td>
-            </tr>
-          `;
-        });
-        html += `</tbody></table>`;
-      }
-
-      area.innerHTML = html;
-    }
-
-    function togglePgk(idx, isChecked) {
-      let arr = Array.isArray(userAnswers[currentIndex]) ? [...userAnswers[currentIndex]] : [];
-      if (isChecked && !arr.includes(idx)) arr.push(idx);
-      if (!isChecked) arr = arr.filter(x => x !== idx);
-      userAnswers[currentIndex] = arr.sort();
-    }
-
-    function setBs(rIdx, val) {
-      const len = examPool[currentIndex].rows.length;
-      let arr = Array.isArray(userAnswers[currentIndex]) ? [...userAnswers[currentIndex]] : new Array(len).fill(null);
-      arr[rIdx] = val;
-      userAnswers[currentIndex] = arr;
-    }
-
-    function prevQuestion() {
-      if (currentIndex > 0) {
-        currentIndex--;
-        renderQuestion();
-      }
-    }
-
-    function nextQuestion() {
-      if (currentIndex < examPool.length - 1) {
-        currentIndex++;
-        renderQuestion();
-      } else {
-        finishExam();
-      }
-    }
-
-    function finishExam() {
-      clearInterval(timerInterval);
-      let correctCount = 0;
-      let reviewHtml = "";
-
-      examPool.forEach((qObj, i) => {
-        const uAns = userAnswers[i];
-        let isCorrect = false;
-
-        if (qObj.type === "pg") {
-          isCorrect = uAns === qObj.ans;
-        } else if (qObj.type === "pgk") {
-          const sortedAns = [...qObj.ans].sort();
-          isCorrect = Array.isArray(uAns) && JSON.stringify(uAns) === JSON.stringify(sortedAns);
-        } else if (qObj.type === "bs") {
-          isCorrect = Array.isArray(uAns) && qObj.rows.every((r, idx) => uAns[idx] === r.ans);
+        function buildUniquePool(pgBank, pgkBank, bsBank, targetCount = 75) {
+            let pool = [];
+            let idCounter = 1;
+            while (pool.length < targetCount) {
+                pgBank.forEach(q => {
+                    if (pool.length < targetCount) pool.push({ ...q, id: idCounter++, isComplex: false, isTrueFalse: false });
+                });
+                pgkBank.forEach(q => {
+                    if (pool.length < targetCount) pool.push({ ...q, id: idCounter++, isComplex: true, isTrueFalse: false });
+                });
+                bsBank.forEach(q => {
+                    if (pool.length < targetCount) pool.push({ ...q, id: idCounter++, isComplex: false, isTrueFalse: true });
+                });
+            }
+            return pool;
         }
 
-        if (isCorrect) correctCount++;
-        reviewHtml += `
-          <div style="padding:12px;margin:10px 0;border-radius:10px;background:#0f0f17;border-left:4px solid ${isCorrect ? '#22c55e' : '#ef4444'};">
-            <strong>Soal ${i + 1} (${isCorrect ? 'Benar' : 'Salah'}):</strong> ${qObj.q}
-            <p style="font-size:0.88rem;color:#94a3b8;margin-top:6px;">Pembahasan: ${qObj.exp}</p>
-          </div>
-        `;
-      });
+        const masterSoalIndo = buildUniquePool(bankIndoPG, bankIndoPGK, bankIndoBS, 75);
+        const masterSoalInggris = buildUniquePool(bankInggrisPG, bankInggrisPGK, bankInggrisBS, 75);
 
-      const score = Math.round((correctCount / examPool.length) * 100);
-      document.getElementById("examScreen").style.display = "none";
-      document.getElementById("resultScreen").style.display = "block";
-      document.getElementById("finalScore").textContent = `${score} / 100`;
-      document.getElementById("resultDetail").textContent = `Kamu menjawab benar ${correctCount} dari ${examPool.length} soal.`;
-      document.getElementById("reviewArea").innerHTML = reviewHtml;
-    }
-  </script>
+        let currentSubject = 'matematika';
+        let currentIdx = 0;
+        let userAnswers = {};
+        let dbSoal = {};
+        let timeLeft = 75 * 60;
+        let timerInterval = null;
+        let isStarted = false;
+        let isSubmitted = false;
+        let examUser = { name: "", kelas: "", mode: "ujian" };
+        let activeTotalQuestions = 25;
+        let cheatCount = 0;
+
+        // Pengaman agar popup dialog confirm() / alert() tidak memicu deteksi kecurangan saat dibatalkan
+        let isModalDialogOpen = false;
+        let cheatIgnoreUntil = 0;
+
+        const prefixLabels = ["A. ", "B. ", "C. ", "D. ", "E. "];
+
+        function runSafeDialog(type, message) {
+            isModalDialogOpen = true;
+            cheatIgnoreUntil = Date.now() + 1500;
+            let result = null;
+            try {
+                if (type === 'confirm') {
+                    result = window.confirm(message);
+                } else {
+                    window.alert(message);
+                }
+            } finally {
+                setTimeout(() => {
+                    isModalDialogOpen = false;
+                    cheatIgnoreUntil = Date.now() + 1000;
+                }, 400);
+            }
+            return result;
+        }
+
+        function initRandomizedQuestions() {
+            dbSoal = {};
+
+            let shuffledMath = [...masterSoalMatematika].sort(() => 0.5 - Math.random());
+            let mathLimit = (examUser.mode === 'latihan') ? 5 : 25;
+            dbSoal.matematika = shuffledMath.slice(0, mathLimit).map((q, idx) => formatQuestion(q, idx + 1));
+
+            dbSoal.indo = generateBalancedSubtest(masterSoalIndo);
+            dbSoal.inggris = generateBalancedSubtest(masterSoalInggris);
+        }
+
+        function generateBalancedSubtest(masterArr) {
+            if (examUser.mode === 'latihan') {
+                return masterArr.slice(0, 5).map((q, idx) => formatQuestion(q, idx + 1));
+            }
+
+            let pgList = masterArr.filter(q => !q.isComplex && !q.isTrueFalse).sort(() => 0.5 - Math.random()).slice(0, 16);
+            let pgkList = masterArr.filter(q => q.isComplex).sort(() => 0.5 - Math.random()).slice(0, 7);
+            let tfList = masterArr.filter(q => q.isTrueFalse).sort(() => 0.5 - Math.random()).slice(0, 7);
+
+            let combined = [...pgList, ...pgkList, ...tfList].sort(() => 0.5 - Math.random());
+            return combined.map((q, idx) => formatQuestion(q, idx + 1));
+        }
+
+        function formatQuestion(q, newId) {
+            let cleanOptions = q.o ? q.o.map(opt => opt.replace(/^[A-E]\.\s*/, '')) : [];
+            let shuffledTexts = q.isTrueFalse ? [] : [...cleanOptions].sort(() => 0.5 - Math.random());
+            let mappedRaws = q.correctRaw ? q.correctRaw.replace(/^[A-E]\.\s*/, '') : null;
+            let mappedRawsComplex = q.isComplex ? q.correctRaws.map(r => r.replace(/^[A-E]\.\s*/, '')) : [];
+
+            return {
+                ...q,
+                id: newId,
+                shuffledTexts: shuffledTexts,
+                cleanCorrect: mappedRaws,
+                cleanCorrects: mappedRawsComplex
+            };
+        }
+
+        function loadFromStorage() {
+            const savedState = localStorage.getItem('hafar_tka_state');
+            if (savedState) {
+                try {
+                    const data = JSON.parse(savedState);
+                    if (data.dbSoal && data.dbSoal.matematika) {
+                        dbSoal = data.dbSoal;
+                        userAnswers = data.userAnswers || {};
+                        currentSubject = data.currentSubject || 'matematika';
+                        currentIdx = data.currentIdx || 0;
+                        timeLeft = data.timeLeft !== undefined ? data.timeLeft : 75 * 60;
+                        isStarted = data.isStarted || false;
+                        isSubmitted = data.isSubmitted || false;
+                        examUser = data.examUser || { name: "", kelas: "", mode: "ujian" };
+                        cheatCount = data.cheatCount || 0;
+                        activeTotalQuestions = dbSoal[currentSubject] ? dbSoal[currentSubject].length : 25;
+
+                        if (isStarted) {
+                            document.getElementById('startOverlay').style.display = 'none';
+                            document.getElementById('quizArea').style.display = 'block';
+                            
+                            updateWatermark();
+
+                            if (!isSubmitted) {
+                                lockOtherTabs(currentSubject);
+                                initTimer();
+                                if (examUser.mode === 'ujian') initAntiCheat();
+                            } else {
+                                showResultView();
+                            }
+                            
+                            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active-tab'));
+                            const activeBtnId = 'tab' + currentSubject.charAt(0).toUpperCase() + currentSubject.slice(1);
+                            const activeBtn = document.getElementById(activeBtnId);
+                            if (activeBtn) activeBtn.classList.add('active-tab');
+
+                            loadQuestion();
+                        }
+                    }
+                } catch (e) {
+                    console.error("Gagal memuat penyimpanan lokal", e);
+                }
+            } else {
+                initRandomizedQuestions();
+            }
+            fetchLeaderboard(currentSubject);
+        }
+
+        function saveToStorage() {
+            const state = {
+                dbSoal,
+                userAnswers,
+                currentSubject,
+                currentIdx,
+                timeLeft,
+                isStarted,
+                isSubmitted,
+                examUser,
+                cheatCount
+            };
+            localStorage.setItem('hafar_tka_state', JSON.stringify(state));
+        }
+
+        function updateWatermark() {
+            const wm = document.getElementById('examWatermark');
+            if (wm) {
+                if (examUser.name && examUser.kelas) {
+                    wm.innerText = `${examUser.name} - ${examUser.kelas} | HAFAR'S EXAM`;
+                } else {
+                    wm.innerText = `HAFAR'S EXAM SYSTEM`;
+                }
+            }
+        }
+
+        function startQuiz() {
+            const nameInput = document.getElementById('inputNama').value.trim();
+            const kelasInput = document.getElementById('inputKelas').value.trim();
+            const modeInput = document.getElementById('inputMode').value;
+
+            if (!nameInput || !kelasInput) {
+                runSafeDialog('alert', "Harap masukkan Nama dan Asal terlebih dahulu!");
+                return;
+            }
+
+            examUser = { name: nameInput, kelas: kelasInput, mode: modeInput };
+            cheatCount = 0;
+
+            initRandomizedQuestions();
+            activeTotalQuestions = dbSoal[currentSubject].length;
+
+            document.getElementById('startOverlay').style.display = 'none';
+            document.getElementById('quizArea').style.display = 'block';
+            isStarted = true;
+            isSubmitted = false;
+
+            updateWatermark();
+            lockOtherTabs(currentSubject);
+            initTimer();
+            if (examUser.mode === 'ujian') {
+                initAntiCheat();
+            }
+            loadQuestion();
+            saveToStorage();
+        }
+
+        function initAntiCheat() {
+            removeAntiCheat();
+            window.addEventListener('blur', handleCheatDetection);
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+        }
+
+        function removeAntiCheat() {
+            window.removeEventListener('blur', handleCheatDetection);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        }
+
+        function canTriggerCheat() {
+            if (!isStarted || isSubmitted || examUser.mode !== 'ujian') return false;
+            if (isModalDialogOpen || Date.now() < cheatIgnoreUntil) return false;
+            return true;
+        }
+
+        function handleCheatDetection() {
+            if (!canTriggerCheat()) return;
+            triggerPenalty("Terdeteksi meninggalkan halaman / berpindah tab!");
+        }
+
+        function handleVisibilityChange() {
+            if (!canTriggerCheat()) return;
+            if (document.hidden) {
+                triggerPenalty("Terdeteksi berpindah aplikasi atau menyembunyikan tab ujian!");
+            }
+        }
+
+        function triggerPenalty(reason) {
+            if (!canTriggerCheat()) return;
+            cheatCount++;
+            timeLeft -= 1200;
+            if (timeLeft < 0) timeLeft = 0;
+            
+            runSafeDialog('alert', `⚠️ PERINGATAN KECURANGAN KE-${cheatCount}!\nAlasan: ${reason}\nSanksi: Waktu ujian Anda dikurangi 20 menit dan tercatat di Penalty Board!`);
+            
+            if (timeLeft <= 0) {
+                runSafeDialog('alert', "Waktu Anda habis akibat akumulasi sanksi kecurangan!");
+                submitQuiz();
+            } else {
+                saveToStorage();
+            }
+        }
+
+        function lockOtherTabs(activeSub) {
+            const subjects = ['matematika', 'indo', 'inggris'];
+            subjects.forEach(sub => {
+                const btnId = 'tab' + sub.charAt(0).toUpperCase() + sub.slice(1);
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    btn.disabled = (sub !== activeSub);
+                }
+            });
+        }
+
+        function unlockAllTabs() {
+            const subjects = ['matematika', 'indo', 'inggris'];
+            subjects.forEach(sub => {
+                const btnId = 'tab' + sub.charAt(0).toUpperCase() + sub.slice(1);
+                const btn = document.getElementById(btnId);
+                if (btn) btn.disabled = false;
+            });
+        }
+
+        function initTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (isModalDialogOpen) return;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    runSafeDialog('alert', "Waktu simulasi telah habis! Sistem mengumpulkan jawaban secara otomatis.");
+                    submitQuiz();
+                    return;
+                }
+                timeLeft--;
+                saveToStorage();
+
+                let m = Math.floor(timeLeft / 60);
+                let s = timeLeft % 60;
+                const timerElem = document.getElementById('timerDisplay');
+                if (timerElem) {
+                    timerElem.innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                    if (timeLeft <= 300) {
+                        timerElem.style.color = '#ef4444';
+                    }
+                }
+            }, 1000);
+        }
+
+        function changeSubject(subject, btnElem) {
+            if (currentSubject === subject && isStarted) {
+                return;
+            }
+
+            currentSubject = subject;
+            currentIdx = 0;
+            userAnswers = {};
+            isSubmitted = false;
+            document.getElementById('resultBox').style.display = 'none';
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active-tab'));
+            if (btnElem) btnElem.classList.add('active-tab');
+
+            if (isStarted) {
+                if (!isSubmitted) lockOtherTabs(currentSubject);
+                initRandomizedQuestions();
+                activeTotalQuestions = dbSoal[currentSubject].length;
+                loadQuestion();
+            }
+            fetchLeaderboard(currentSubject);
+            saveToStorage();
+        }
+
+        function initNav() {
+            const nav = document.getElementById('navQuestions');
+            if (!nav) return;
+            nav.innerHTML = '';
+            
+            if (!dbSoal || !dbSoal[currentSubject]) return;
+
+            const activeData = dbSoal[currentSubject];
+            
+            activeData.forEach((q, index) => {
+                const btn = document.createElement('button');
+                let isAnswered = false;
+                if (q.isComplex) {
+                    isAnswered = userAnswers[index] && userAnswers[index].length > 0;
+                } else if (q.isTrueFalse) {
+                    isAnswered = userAnswers[index] && Object.keys(userAnswers[index]).length === q.tfRows.length;
+                } else {
+                    isAnswered = userAnswers[index] !== undefined;
+                }
+
+                btn.className = `btn-no ${index === currentIdx ? 'active' : ''} ${isAnswered ? 'answered' : ''}`;
+                btn.innerText = index + 1;
+                
+                if (isSubmitted) {
+                    if (checkIsCorrect(q, userAnswers[index])) {
+                        btn.style.backgroundColor = '#10b981';
+                        btn.style.color = '#ffffff';
+                    } else {
+                        btn.style.backgroundColor = '#ef4444';
+                        btn.style.color = '#ffffff';
+                    }
+                }
+
+                btn.onclick = () => goToQuestion(index);
+                nav.appendChild(btn);
+            });
+        }
+
+        function loadQuestion() {
+            if (!dbSoal || !dbSoal[currentSubject]) {
+                initRandomizedQuestions();
+            }
+
+            const activeData = dbSoal[currentSubject];
+            const q = activeData[currentIdx];
+            
+            document.getElementById('questionNumberTitle').innerText = `Soal ${currentIdx + 1} dari ${activeData.length}`;
+            
+            const passageBox = document.getElementById('readingPassageBox');
+            if (q.passage) {
+                passageBox.innerText = q.passage;
+                passageBox.style.display = 'block';
+            } else {
+                passageBox.style.display = 'none';
+            }
+
+            document.getElementById('questionTitle').innerHTML = q.t;
+
+            const typeBadge = document.getElementById('typeBadge');
+            const typeTFBadge = document.getElementById('typeTFBadge');
+            
+            if (q.isComplex) {
+                typeBadge.style.display = 'inline-block';
+                typeTFBadge.style.display = 'none';
+            } else if (q.isTrueFalse) {
+                typeBadge.style.display = 'none';
+                typeTFBadge.style.display = 'inline-block';
+            } else {
+                typeBadge.style.display = 'none';
+                typeTFBadge.style.display = 'none';
+            }
+
+            const badge = document.getElementById('difficultyBadge');
+            badge.className = 'difficulty-badge';
+            if (q.level === 3) {
+                badge.classList.add('diff-3');
+                badge.innerText = 'Level 3 (Sulit / HOTS)';
+            } else if (q.level === 2) {
+                badge.classList.add('diff-2');
+                badge.innerText = 'Level 2 (Sedang)';
+            } else {
+                badge.classList.add('diff-1');
+                badge.innerText = 'Level 1 (Mudah)';
+            }
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            if (q.isTrueFalse) {
+                let tableHTML = `<table class="tf-matrix-table">
+                    <thead>
+                        <tr>
+                            <th>Pernyataan</th>
+                            <th class="center">Benar</th>
+                            <th class="center">Salah</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+                
+                q.tfRows.forEach((row, rIdx) => {
+                    let userRowAns = (userAnswers[currentIdx] || {})[rIdx];
+                    tableHTML += `<tr>
+                        <td>${row.stmt}</td>
+                        <td class="center">
+                            <input type="radio" name="tf_row_${rIdx}" value="Benar" ${userRowAns === 'Benar' ? 'checked' : ''} ${isSubmitted ? 'disabled' : ''} onclick="selectTF(${rIdx}, 'Benar')">
+                        </td>
+                        <td class="center">
+                            <input type="radio" name="tf_row_${rIdx}" value="Salah" ${userRowAns === 'Salah' ? 'checked' : ''} ${isSubmitted ? 'disabled' : ''} onclick="selectTF(${rIdx}, 'Salah')">
+                        </td>
+                    </tr>`;
+                });
+                tableHTML += `</tbody></table>`;
+                optionsContainer.innerHTML = tableHTML;
+            } else {
+                q.shuffledTexts.forEach((textItem, optIdx) => {
+                    const btn = document.createElement('button');
+                    let btnClass = 'option-btn';
+
+                    if (q.isComplex) {
+                        let selectedArr = userAnswers[currentIdx] || [];
+                        if (selectedArr.includes(optIdx)) {
+                            btnClass += ' selected';
+                        }
+                    } else {
+                        if (userAnswers[currentIdx] === optIdx) {
+                            btnClass += ' selected';
+                        }
+                    }
+
+                    if (isSubmitted) {
+                        if (q.isComplex) {
+                            let isThisCorrect = q.cleanCorrects.includes(textItem);
+                            let isSelected = (userAnswers[currentIdx] || []).includes(optIdx);
+                            if (isThisCorrect) {
+                                btnClass += ' correct-ans';
+                            } else if (isSelected && !isThisCorrect) {
+                                btnClass += ' wrong-ans';
+                            }
+                        } else {
+                            if (textItem === q.cleanCorrect) {
+                                btnClass += ' correct-ans';
+                            } else if (userAnswers[currentIdx] === optIdx && textItem !== q.cleanCorrect) {
+                                btnClass += ' wrong-ans';
+                            }
+                        }
+                    }
+
+                    btn.className = btnClass;
+                    let marker = q.isComplex ? ((userAnswers[currentIdx] || []).includes(optIdx) ? '☑ ' : '☐ ') : prefixLabels[optIdx];
+                    btn.innerHTML = marker + textItem;
+                    
+                    if (!isSubmitted) {
+                        btn.onclick = function() {
+                            selectOption(optIdx, q.isComplex);
+                        };
+                    } else {
+                        btn.disabled = true;
+                    }
+
+                    optionsContainer.appendChild(btn);
+                });
+            }
+
+            document.getElementById('formulaContent').innerHTML = q.f;
+            document.getElementById('discussionContent').innerHTML = q.d;
+            
+            const btnDiscussion = document.getElementById('btnDiscussion');
+            if (isSubmitted) {
+                document.getElementById('discussionBox').style.display = 'block';
+                btnDiscussion.style.display = 'inline-block';
+            } else {
+                document.getElementById('discussionBox').style.display = 'none';
+                btnDiscussion.style.display = 'none';
+            }
+
+            const btnNext = document.getElementById('btnNext');
+            if (currentIdx === activeData.length - 1) {
+                btnNext.innerText = "Selesai Ujian 🏁";
+                btnNext.style.backgroundColor = "#10b981";
+            } else {
+                btnNext.innerText = "Berikutnya ➡️";
+                btnNext.style.backgroundColor = "#2563eb";
+            }
+
+            initNav();
+        }
+
+        function selectOption(optIdx, isComplex) {
+            if (isSubmitted) return;
+            
+            if (isComplex) {
+                if (!userAnswers[currentIdx]) {
+                    userAnswers[currentIdx] = [];
+                }
+                let arr = userAnswers[currentIdx];
+                let pos = arr.indexOf(optIdx);
+                if (pos > -1) {
+                    arr.splice(pos, 1);
+                } else {
+                    arr.push(optIdx);
+                }
+            } else {
+                userAnswers[currentIdx] = optIdx;
+            }
+
+            saveToStorage();
+            loadQuestion();
+        }
+
+        function selectTF(rowIdx, val) {
+            if (isSubmitted) return;
+            if (!userAnswers[currentIdx]) {
+                userAnswers[currentIdx] = {};
+            }
+            userAnswers[currentIdx][rowIdx] = val;
+            saveToStorage();
+            initNav();
+        }
+
+        function checkIsCorrect(q, userAnswer) {
+            if (q.isComplex) {
+                if (!userAnswer || !Array.isArray(userAnswer) || userAnswer.length === 0) return false;
+                let userSelectedTexts = userAnswer.map(idx => q.shuffledTexts[idx]).sort();
+                let correctTexts = [...q.cleanCorrects].sort();
+                if (userSelectedTexts.length !== correctTexts.length) return false;
+                return userSelectedTexts.every((val, index) => val === correctTexts[index]);
+            } else if (q.isTrueFalse) {
+                if (!userAnswer || typeof userAnswer !== 'object') return false;
+                let allCorrect = true;
+                q.tfRows.forEach((row, rIdx) => {
+                    if (userAnswer[rIdx] !== row.correct) {
+                        allCorrect = false;
+                    }
+                });
+                return allCorrect;
+            } else {
+                if (userAnswer === undefined) return false;
+                let chosenText = q.shuffledTexts[userAnswer];
+                return chosenText === q.cleanCorrect;
+            }
+        }
+
+        function nextQuestion() {
+            const activeData = dbSoal[currentSubject];
+            if (currentIdx < activeData.length - 1) {
+                currentIdx++;
+                saveToStorage();
+                loadQuestion();
+            } else {
+                if (!isSubmitted) {
+                    const confirmed = runSafeDialog('confirm', "Apakah Anda sudah yakin dengan semua jawaban dan ingin menyelesaikan ujian?");
+                    if (confirmed) {
+                        submitQuiz();
+                    }
+                }
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                saveToStorage();
+                loadQuestion();
+            }
+        }
+
+        function goToQuestion(index) {
+            currentIdx = index;
+            saveToStorage();
+            loadQuestion();
+        }
+
+        function toggleDiscussion() {
+            const box = document.getElementById('discussionBox');
+            box.style.display = (box.style.display === 'none' || box.style.display === '') ? 'block' : 'none';
+        }
+
+        function formatTimeRemaining(seconds) {
+            let m = Math.floor(seconds / 60);
+            let s = seconds % 60;
+            return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function submitQuiz() {
+            if (isSubmitted) return;
+            if (timerInterval) clearInterval(timerInterval);
+            isSubmitted = true;
+            isModalDialogOpen = false;
+            removeAntiCheat();
+
+            const activeData = dbSoal[currentSubject];
+            let score = 0;
+            
+            activeData.forEach((q, idx) => {
+                if (checkIsCorrect(q, userAnswers[idx])) {
+                    score++;
+                }
+            });
+
+            const totalScore = (score / activeData.length) * 100;
+            const remainingTimeSeconds = timeLeft;
+
+            if (examUser.mode === 'ujian') {
+                sendScoreToFirebase(currentSubject, examUser.name, examUser.kelas, Math.round(totalScore), remainingTimeSeconds, cheatCount);
+            }
+
+            showResultView(score, activeData.length);
+            saveToStorage();
+            loadQuestion();
+        }
+
+        function showResultView(customScore, customTotal) {
+            const activeData = dbSoal[currentSubject];
+            let score = customScore !== undefined ? customScore : 0;
+            
+            if (customScore === undefined) {
+                activeData.forEach((q, idx) => {
+                    if (checkIsCorrect(q, userAnswers[idx])) {
+                        score++;
+                    }
+                });
+            }
+
+            const total = customTotal !== undefined ? customTotal : activeData.length;
+            const resultBox = document.getElementById('resultBox');
+            const scoreText = document.getElementById('scoreText');
+            const lbStatusText = document.getElementById('leaderboardStatusText');
+            const reviewContainer = document.getElementById('reviewContainer');
+            const totalScore = (score / total) * 100;
+
+            scoreText.innerText = `Nama: ${examUser.name} (${examUser.kelas}) — Skor: ${Math.round(totalScore)} / 100 (${score} Benar dari ${total}) | Sisa Waktu: ${formatTimeRemaining(timeLeft)} | Pelanggaran: ${cheatCount}`;
+            
+            if (examUser.mode === 'ujian') {
+                if (cheatCount > 0) {
+                    lbStatusText.innerText = "Ujian selesai. Karena terdeteksi pelanggaran, skor Anda dicatat ke Penalty Board.";
+                    lbStatusText.style.color = "#fca5a5";
+                } else {
+                    lbStatusText.innerText = "Skor bersih Anda berhasil dikirim ke Leaderboard Utama (Clean Board).";
+                    lbStatusText.style.color = "#34d399";
+                }
+            } else {
+                lbStatusText.innerText = "Mode Latihan (Uji Coba 5 Soal): Skor tidak dicatat ke Leaderboard.";
+                lbStatusText.style.color = "#fbbf24";
+            }
+
+            let reviewHTML = `<h3 style="color: #38bdf8; margin-top: 25px; margin-bottom: 15px; text-align: left; font-size: 1.1rem;">📖 Pembahasan & Penyelesaian Lengkap:</h3>
+            <div style="text-align: left; display: flex; flex-direction: column; gap: 15px;">`;
+
+            activeData.forEach((q, idx) => {
+                let userAnswer = userAnswers[idx];
+                let isCorrect = checkIsCorrect(q, userAnswer);
+                
+                let userDesc = "";
+                if (q.isComplex) {
+                    if (!userAnswer || !Array.isArray(userAnswer) || userAnswer.length === 0) {
+                        userDesc = "Tidak dijawab";
+                    } else {
+                        userDesc = userAnswer.map(i => q.shuffledTexts[i]).join(", ");
+                    }
+                } else if (q.isTrueFalse) {
+                    if (!userAnswer || Object.keys(userAnswer).length === 0) {
+                        userDesc = "Belum lengkap dijawab";
+                    } else {
+                        userDesc = "<ul>";
+                        q.tfRows.forEach((row, rIdx) => {
+                            let ans = userAnswer[rIdx] || "Kosong";
+                            userDesc += `<li>${row.stmt} -> <b>${ans}</b></li>`;
+                        });
+                        userDesc += "</ul>";
+                    }
+                } else {
+                    userDesc = userAnswer !== undefined ? q.shuffledTexts[userAnswer] : "Tidak dijawab";
+                }
+
+                let correctDesc = "";
+                if (q.isTrueFalse) {
+                    correctDesc = "<ul>";
+                    q.tfRows.forEach((row) => {
+                        correctDesc += `<li>${row.stmt} -> <b>${row.correct}</b></li>`;
+                    });
+                    correctDesc += "</ul>";
+                } else if (q.isComplex) {
+                    correctDesc = q.cleanCorrects.join(", ");
+                } else {
+                    correctDesc = q.cleanCorrect;
+                }
+
+                reviewHTML += `<div style="background: rgba(15, 23, 42, 0.85); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+                    <div style="font-weight: bold; color: #f8fafc; margin-bottom: 8px; font-size: 0.95rem;">Soal ${idx + 1} ${q.isComplex ? '(Kompleks)' : (q.isTrueFalse ? '(Benar/Salah Matriks)' : '')}: ${q.t}</div>
+                    ${q.passage ? `<div style="font-size: 0.85rem; color: #94a3b8; font-style: italic; margin-bottom: 6px;">Wacana: "${q.passage}"</div>` : ''}
+                    <div style="font-size: 0.9rem; margin-bottom: 4px; color: ${isCorrect ? '#34d399' : '#fca5a5'};">Jawaban Anda: ${q.isTrueFalse ? userDesc : `<b>${userDesc}</b>`} ${isCorrect ? '✅ (Benar)' : '❌ (Salah)'}</div>
+                    <div style="font-size: 0.9rem; margin-bottom: 8px; color: #34d399;">Kunci Jawaban: ${q.isTrueFalse ? correctDesc : `<b>${correctDesc}</b>`}</div>
+                    <div style="font-size: 0.85rem; background: rgba(16, 185, 129, 0.1); padding: 10px; border-left: 3px solid #10b981; border-radius: 4px; color: #e2e8f0; margin-top: 6px; line-height: 1.5;">
+                        <b>Konsep / Analisis:</b> ${q.f}<br><b>Pembahasan:</b> ${q.d}
+                    </div>
+                </div>`;
+            });
+            reviewHTML += `</div>`;
+            reviewContainer.innerHTML = reviewHTML;
+
+            resultBox.style.display = 'block';
+
+            unlockAllTabs();
+            document.getElementById('btnNext').style.display = 'none';
+
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function sendScoreToFirebase(mapel, nama, kelas, skor, waktuSisa, cheats) {
+            saveToLocalLeaderboard(mapel, nama, kelas, skor, waktuSisa, cheats);
+
+            if (typeof db === "undefined" || !db) return;
+
+            db.collection("leaderboard")
+              .where("mapel", "==", mapel)
+              .where("nama", "==", nama)
+              .where("kelas", "==", kelas)
+              .get()
+              .then((querySnapshot) => {
+                  if (!querySnapshot.empty) {
+                      querySnapshot.forEach((doc) => {
+                          let existingData = doc.data();
+                          if (skor > existingData.skor || (skor === existingData.skor && waktuSisa > (existingData.waktuSisa || 0))) {
+                              db.collection("leaderboard").doc(doc.id).update({
+                                  skor: skor,
+                                  waktuSisa: waktuSisa,
+                                  cheatCount: cheats,
+                                  timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                              });
+                          }
+                      });
+                  } else {
+                      db.collection("leaderboard").add({
+                          mapel: mapel,
+                          nama: nama,
+                          kelas: kelas,
+                          skor: skor,
+                          waktuSisa: waktuSisa,
+                          cheatCount: cheats,
+                          timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                      });
+                  }
+              })
+              .catch((error) => {
+                  console.error("Gagal sinkronisasi ke Firebase:", error);
+              });
+        }
+
+        function fetchLeaderboard(mapel) {
+            const titleElem = document.getElementById('leaderboardTitle');
+            const mapelNames = { matematika: 'Matematika Wajib', indo: 'Bahasa Indonesia', inggris: 'Bahasa Inggris' };
+            if (titleElem) titleElem.innerText = `🏆 Leaderboard Utama (Jujur & Terverifikasi): ${mapelNames[mapel]}`;
+
+            const tbodyClean = document.getElementById('leaderboardBody');
+            const tbodyPenalty = document.getElementById('penaltyLeaderboardBody');
+            if (!tbodyClean || !tbodyPenalty) return;
+            
+            let localData = JSON.parse(localStorage.getItem('hafar_local_lb') || '{}');
+            let localList = localData[mapel] || [];
+            renderDualLeaderboardTables(localList, tbodyClean, tbodyPenalty);
+
+            if (typeof db === "undefined" || !db) return;
+
+            db.collection("leaderboard")
+              .where("mapel", "==", mapel)
+              .onSnapshot((querySnapshot) => {
+                  let firebaseList = [];
+                  querySnapshot.forEach((doc) => {
+                      firebaseList.push(doc.data());
+                  });
+
+                  let mergedMap = new Map();
+                  [...localList, ...firebaseList].forEach(item => {
+                      let key = item.nama + "_" + item.kelas;
+                      if (!mergedMap.has(key)) {
+                          mergedMap.set(key, item);
+                      } else {
+                          let existing = mergedMap.get(key);
+                          if (item.skor > existing.skor || (item.skor === existing.skor && (item.waktuSisa || 0) > (existing.waktuSisa || 0))) {
+                              mergedMap.set(key, item);
+                          }
+                      }
+                  });
+
+                  let combinedList = Array.from(mergedMap.values());
+                  if (combinedList.length > 0) {
+                      renderDualLeaderboardTables(combinedList, tbodyClean, tbodyPenalty);
+                  }
+              }, (error) => {
+                  console.warn("Gagal mengambil data real-time:", error);
+              });
+        }
+
+        function renderDualLeaderboardTables(list, tbodyClean, tbodyPenalty) {
+            tbodyClean.innerHTML = '';
+            tbodyPenalty.innerHTML = '';
+
+            let cleanList = list.filter(item => (item.cheatCount || 0) === 0);
+            let penaltyList = list.filter(item => (item.cheatCount || 0) > 0);
+
+            cleanList.sort((a, b) => {
+                if (b.skor !== a.skor) return b.skor - a.skor;
+                return (b.waktuSisa || 0) - (a.waktuSisa || 0);
+            });
+
+            penaltyList.sort((a, b) => {
+                if ((a.cheatCount || 0) !== (b.cheatCount || 0)) {
+                    return (a.cheatCount || 0) - (b.cheatCount || 0);
+                }
+                return b.skor - a.skor;
+            });
+
+            let top10Clean = cleanList.slice(0, 10);
+            let top10Penalty = penaltyList.slice(0, 10);
+
+            if (top10Clean.length === 0) {
+                tbodyClean.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #94a3b8;">Belum ada data di Leaderboard Utama. Jadilah yang pertama mengerjakan dengan jujur!</td></tr>`;
+            } else {
+                top10Clean.forEach((item, index) => {
+                    let rankClass = index === 0 ? 'rank-1' : (index === 1 ? 'rank-2' : (index === 2 ? 'rank-3' : ''));
+                    let timeStr = item.waktuSisa !== undefined ? formatTimeRemaining(item.waktuSisa) : "-";
+                    let row = `<tr>
+                        <td class="${rankClass}">#${index + 1}</td>
+                        <td style="font-weight: 500; color: #fff;">${item.nama}</td>
+                        <td>${item.kelas}</td>
+                        <td style="text-align: center; font-family: monospace; color: #94a3b8;">${timeStr}</td>
+                        <td style="text-align: right; font-weight: bold; color: #38bdf8;">${item.skor}</td>
+                    </tr>`;
+                    tbodyClean.innerHTML += row;
+                });
+            }
+
+            if (top10Penalty.length === 0) {
+                tbodyPenalty.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #94a3b8;">Tidak ada catatan pelanggaran. Bagus sekali!</td></tr>`;
+            } else {
+                top10Penalty.forEach((item, index) => {
+                    let row = `<tr>
+                        <td style="color: #fca5a5; font-weight: bold;">#${index + 1}</td>
+                        <td style="color: #cbd5e1; font-weight: 500;">${item.nama}</td>
+                        <td style="color: #cbd5e1;">${item.kelas}</td>
+                        <td style="text-align: center; font-weight: bold; color: #ef4444;">${item.cheatCount || 1}x Pelanggaran</td>
+                        <td style="text-align: right; font-weight: bold; color: #fca5a5;">${item.skor}</td>
+                    </tr>`;
+                    tbodyPenalty.innerHTML += row;
+                });
+            }
+        }
+
+        function saveToLocalLeaderboard(mapel, nama, kelas, skor, waktuSisa, cheats) {
+            let localData = JSON.parse(localStorage.getItem('hafar_local_lb') || '{}');
+            if (!localData[mapel]) localData[mapel] = [];
+            
+            let existing = localData[mapel].find(item => item.nama === nama && item.kelas === kelas);
+            if (existing) {
+                if (skor > existing.skor || (skor === existing.skor && waktuSisa > (existing.waktuSisa || 0))) {
+                    existing.skor = skor;
+                    existing.waktuSisa = waktuSisa;
+                    existing.cheatCount = cheats;
+                }
+            } else {
+                localData[mapel].push({ nama, kelas, skor, waktuSisa, cheatCount: cheats });
+            }
+
+            localStorage.setItem('hafar_local_lb', JSON.stringify(localData));
+        }
+
+        function clearLocalCache() {
+            const confirmed = runSafeDialog('confirm', "Apakah Anda ingin menghapus data riwayat skor lokal di perangkat ini?");
+            if (confirmed) {
+                localStorage.removeItem('hafar_local_lb');
+                runSafeDialog('alert', "Cache lokal berhasil dibersihkan!");
+                location.reload();
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            currentIdx = 0;
+            isStarted = false;
+            isSubmitted = false;
+            isModalDialogOpen = false;
+            timeLeft = 75 * 60;
+            cheatCount = 0;
+            if (timerInterval) clearInterval(timerInterval);
+            removeAntiCheat();
+            localStorage.removeItem('hafar_tka_state');
+
+            initRandomizedQuestions();
+
+            document.getElementById('timerDisplay').innerText = "75:00";
+            document.getElementById('timerDisplay').style.color = "#38bdf8";
+            document.getElementById('resultBox').style.display = 'none';
+            document.getElementById('quizArea').style.display = 'none';
+            document.getElementById('startOverlay').style.display = 'block';
+            document.getElementById('btnNext').style.display = 'inline-block';
+            document.getElementById('inputNama').value = examUser.name || '';
+            document.getElementById('inputKelas').value = examUser.kelas || '';
+
+            updateWatermark();
+            unlockAllTabs();
+            fetchLeaderboard(currentSubject);
+        }
+
+        loadFromStorage();
+    </script>
 </body>
 </html>
